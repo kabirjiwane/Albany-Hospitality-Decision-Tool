@@ -101,7 +101,7 @@
     <input id="sheetUrl" type="text" value="https://docs.google.com/spreadsheets/d/e/2PACX-1vQIBLhyH21YN8nUbrN9FJ26pCGe7y-rbIf2gmnExbc_n8izcyQBDUyySUC5HKgIee4MO0wfLh6NDrGb/pub?output=csv" />
 
     <label for="workerUrl">Cloudflare Worker URL (Server-Side AI Proxy — No API Key in Page)</label>
-    <input id="workerUrl" type="text" value="YOUR_CLOUDFLARE_WORKER_URL" />
+    <input id="workerUrl" type="text" value="https://blue-queen-448e.kabirjiwane26.workers.dev" />
   </div>
 
   <div class="panel">
@@ -138,7 +138,6 @@
       document.getElementById("questionInput").value = text;
     }
 
-    // Simple CSV line parser supporting quoted fields
     function parseCsv(csvText) {
       const lines = csvText.trim().split(/\r?\n/).filter(Boolean);
       if (lines.length < 2) return [];
@@ -241,7 +240,6 @@
           }
         }
 
-        // Determine policy action level before budget cap
         let action = "SELECTIVE BUFFER";
         let overbookPct = Math.max(1, Math.round(maxOverbook / 2));
         let reason = "";
@@ -295,11 +293,6 @@
         };
       });
 
-      // Sort by policy priority:
-      // 1) SURGE OVERBOOK & BOOST first, then SELECTIVE BUFFER, then RATE HOLD / CONSERVATIVE
-      // 2) priority_tier ascending (1 before 2)
-      // 3) booking_rate_pct descending
-      // 4) zone_id ascending tie-break
       const rankAction = (a) => (a === "SURGE OVERBOOK & BOOST" ? 0 : a === "SELECTIVE BUFFER" ? 1 : 2);
       const ordered = [...candidates].sort((a, b) => {
         if (rankAction(a.action) !== rankAction(b.action)) return rankAction(a.action) - rankAction(b.action);
@@ -328,7 +321,6 @@
         }
       }
 
-      // Restore original sheet row order for display while keeping allocation rank
       const finalRows = candidates.map(c => ordered.find(o => o.zone_id === c.zone_id));
 
       return {
