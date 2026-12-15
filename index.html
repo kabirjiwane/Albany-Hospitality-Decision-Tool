@@ -427,7 +427,9 @@
           safeFetch("summary.json", "./summary.json", { cache: "no-store" }),
           safeFetch("Google Sheet CSV (via Worker)", proxiedSheetUrl, { cache: "no-store" }),
           safeFetch("Open-Meteo Weather", "https://api.open-meteo.com/v1/forecast?latitude=42.6526&longitude=-73.7562&current=temperature_2m,precipitation,wind_speed_10m", { cache: "no-store" }),
-          safeFetch("Frankfurter FX", "https://api.frankfurter.app/latest?from=USD&to=EUR,GBP,CAD", { cache: "no-store" })
+          safeFetch("Frankfurter FX", "https://api.frankfurter.dev/v1/latest?base=USD&symbols=EUR,GBP,CAD", { cache: "no-store" }).catch(() =>
+            safeFetch("Backup FX", "https://open.er-api.com/v6/latest/USD", { cache: "no-store" })
+          )
         ]);
 
         const summaryData = await summaryRes.json();
