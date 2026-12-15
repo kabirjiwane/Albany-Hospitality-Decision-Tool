@@ -100,7 +100,7 @@
     <label for="sheetUrl">Published Google Sheet CSV URL</label>
     <input id="sheetUrl" type="text" value="https://docs.google.com/spreadsheets/d/e/2PACX-1vQIBLhyH21YN8nUbrN9FJ26pCGe7y-rbIf2gmnExbc_n8izcyQBDUyySUC5HKgIee4MO0wfLh6NDrGb/pub?output=csv" />
 
-    <label for="workerUrl">Cloudflare Worker URL (Server-Side AI Proxy — No API Key in Page)</label>
+    <label for="workerUrl">Cloudflare Worker URL (Server-Side Proxy — No API Key in Page)</label>
     <input id="workerUrl" type="text" value="https://blue-queen-448e.kabirjiwane26.workers.dev" />
   </div>
 
@@ -176,6 +176,18 @@
         "tax", "boston", "london", "dublin", "paris"
       ];
       return keywords.some(k => s.includes(k));
+    }
+
+    async function safeFetch(label, url, options = {}) {
+      try {
+        const res = await fetch(url, options);
+        if (!res.ok) {
+          throw new Error(`${label} returned HTTP ${res.status}`);
+        }
+        return res;
+      } catch (err) {
+        throw new Error(`${label} failed (${err.message})`);
+      }
     }
 
     function evaluatePolicy(sheetRows, summaryData, weatherData, fxData, question) {
@@ -402,30 +414,34 @@
       const out = document.getElementById("aiOutput");
       const question = document.getElementById("questionInput").value.trim();
       const sheetUrl = document.getElementById("sheetUrl").value.trim();
-      const workerUrl = document.getElementById("workerUrl").value.trim();
+      const workerUrl = document.getElementById("workerUrl").value.trim().replace(/\/+$/, "");
 
       if (!question) return;
       btn.disabled = true;
       status.textContent = "Fetching summary.json, live Google Sheet CSV, Open-Meteo, and Frankfurter FX...";
 
       try {
-        const [summaryRes, sheetRes, weatherRes, fxRes] = await Promise.all([
-          fetch("./summary.json", { cache: "no-store" }),
-          fetch(sheetUrl, { cache: "no-store" }),
-          fetch("https://api.open-meteo.com/v1/forecast?latitude=42.6526&longitude=-73.7562&current=temperature_2m,precipitation,wind_speed_10m", { cache: "no-store" }),
-          fetch("https://api.frankfurter.app/latest?from=USD&to=EUR,GBP,CAD", { cache: "no-store" })
-        ]);
+        const proxiedSheetUrl = `${workerUrl}?sheetUrl=${encodeURIComponent(sheetUrl)}`;
 
-        if (!summaryRes.ok) throw new Error("Failed to load summary.json");
-        if (!sheetRes.ok) throw new Error("Failed to load Google Sheet CSV");
-        if (!weatherRes.ok) throw new Error("Failed to load Open-Meteo live weather");
-        if (!fxRes.ok) throw new Error("Failed to load Frankfurter live FX");
+        const [summaryRes, sheetRes, weatherRes, fxRes] = await Promise.all([
+          safeFetch("summary.json", "./summary.json", { cache: "no-store" }),
+          safeFetch("Google Sheet CSV (via Worker)", proxiedSheetUrl, { cache: "no-store" }),
+          safeFetch("Open-Meteo Weather", "https://api.open-meteo.com/v1/forecast?latitude=42.6526&longitude=-73.7562&current=temperature_2m,precipitation,wind_speed_10m", { cache: "no-store" }),
+          safeFetch("Frankfurter FX", "https://api.frankfurter.app/latest?from=USD&to=EUR,GBP,CAD", { cache: "no-store" })
+        ]);
 
         const summaryData = await summaryRes.json();
         const sheetCsv = await sheetRes.text();
+        if (sheetCsv.trim().startsWith("<!DOCTYPE") || sheetCsv.trim().startsWith("<html")) {
+          throw new Error("Google Sheet returned HTML instead of CSV — check File → Share → Publish to web (CSV)");
+        }
         const weatherData = await weatherRes.json();
         const fxData = await fxRes.json();
         const sheetRows = parseCsv(sheetCsv);
+
+        if (!sheetRows.length) {
+          throw new Error("Google Sheet CSV parsed 0 data rows — check column headers");
+        }
 
         const computed = evaluatePolicy(sheetRows, summaryData, weatherData, fxData, question);
         renderTable(computed);
@@ -438,16 +454,8 @@
           return;
         }
 
-        if (!workerUrl || workerUrl.includes("YOUR_CLOUDFLARE_WORKER_URL")) {
-          out.textContent =
-            "Deterministic policy numbers computed above (see table). Add your deployed Cloudflare Worker URL to get the AI narrative explanation.\n\n" +
-            JSON.stringify(computed, null, 2);
-          status.textContent = "Completed local policy calculation (Worker URL not set yet).";
-          return;
-        }
-
         status.textContent = "Calling server-side AI proxy for explanation...";
-        const aiRes = await fetch(workerUrl, {
+        const aiRes = await safeFetch("Cloudflare Worker AI", workerUrl, {
           method: "POST",
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify({
@@ -474,7 +482,7 @@
         status.textContent = "Completed at " + new Date().toLocaleTimeString();
       } catch (err) {
         out.textContent = "Error running decision tool: " + err.message;
-        status.textContent = "Error — check console/sources.";
+        status.textContent = "Error — see Section 4 for exact source.";
       } finally {
         btn.disabled = false;
       }
