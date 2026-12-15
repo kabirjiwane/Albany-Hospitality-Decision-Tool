@@ -1,0 +1,492 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Celtic Crest Hotels — Albany Overbooking & Promo Decision Tool</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      max-width: 1100px;
+      margin: 24px auto;
+      padding: 0 16px;
+      line-height: 1.5;
+      color: #1f2937;
+      background: #f9fafb;
+    }
+    h1, h2, h3 { margin-top: 0; }
+    .disclaimer {
+      background: #fef3c7;
+      border: 1px solid #f59e0b;
+      padding: 10px 14px;
+      border-radius: 6px;
+      margin-bottom: 18px;
+      font-size: 0.95rem;
+    }
+    .panel {
+      background: #ffffff;
+      border: 1px solid #e5e7eb;
+      border-radius: 8px;
+      padding: 16px;
+      margin-bottom: 18px;
+    }
+    label { font-weight: bold; display: block; margin-bottom: 6px; }
+    input[type="text"], textarea {
+      width: 100%;
+      box-sizing: border-box;
+      padding: 8px 10px;
+      border: 1px solid #cbd5e1;
+      border-radius: 6px;
+      font-family: inherit;
+      margin-bottom: 10px;
+    }
+    button {
+      background: #1d4ed8;
+      color: #ffffff;
+      border: none;
+      padding: 10px 16px;
+      border-radius: 6px;
+      cursor: pointer;
+      font-size: 0.95rem;
+    }
+    button:hover { background: #1e40af; }
+    .chips { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 12px; }
+    .chip {
+      background: #e0e7ff;
+      color: #1e3a8a;
+      border: none;
+      padding: 6px 10px;
+      border-radius: 999px;
+      font-size: 0.85rem;
+      cursor: pointer;
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      margin-top: 10px;
+      font-size: 0.9rem;
+    }
+    th, td {
+      border: 1px solid #e5e7eb;
+      padding: 8px;
+      text-align: left;
+      vertical-align: top;
+    }
+    th { background: #f3f4f6; }
+    pre {
+      background: #111827;
+      color: #f9fafb;
+      padding: 12px;
+      border-radius: 6px;
+      overflow-x: auto;
+      white-space: pre-wrap;
+      font-size: 0.88rem;
+    }
+    .meta { font-size: 0.85rem; color: #4b5563; }
+  </style>
+</head>
+<body>
+  <h1>Albany Overbooking &amp; Promo Decision Tool</h1>
+  <p class="meta">
+    Role: Revenue &amp; Commercial Director | Note: Operational budgets, caps, and notes in the Google Sheet are fictional/illustrative.
+  </p>
+
+  <div class="disclaimer">
+    <strong>AI can make mistakes; a person makes the final decision.</strong> All final overbooking caps and promotional spend allocations must be reviewed and approved by the Revenue &amp; Commercial Director.
+  </div>
+
+  <div class="panel">
+    <h2>1. Source Configuration</h2>
+    <label for="sheetUrl">Published Google Sheet CSV URL</label>
+    <input id="sheetUrl" type="text" value="https://docs.google.com/spreadsheets/d/e/2PACX-1vQIBLhyH21YN8nUbrN9FJ26pCGe7y-rbIf2gmnExbc_n8izcyQBDUyySUC5HKgIee4MO0wfLh6NDrGb/pub?output=csv" />
+
+    <label for="workerUrl">Cloudflare Worker URL (Server-Side AI Proxy — No API Key in Page)</label>
+    <input id="workerUrl" type="text" value="YOUR_CLOUDFLARE_WORKER_URL" />
+  </div>
+
+  <div class="panel">
+    <h2>2. Ask Your Decision Question</h2>
+    <div class="chips">
+      <button class="chip" type="button" onclick="setQ('What should we do today across all zones, and how is the $1,800 daily promo budget shared?')">1. All Zones + Budget Share</button>
+      <button class="chip" type="button" onclick="setQ('Why is Zone_5_THIRTEENTH WARD at its recommended level today?')">2. Why Zone_5 Level?</button>
+      <button class="chip" type="button" onclick="setQ('What-if rehearsal run: how does the decision change with the current rehearsal columns?')">3. Rehearsal What-If</button>
+      <button class="chip" type="button" onclick="setQ('Which zone has the highest historical booking rate compared to raw row volume, and how does seasonality behave across months?')">4. Big-Data Insights</button>
+      <button class="chip" type="button" onclick="setQ('Should we acquire a new hotel property in Boston or change employee holiday policy?')">5. Out-of-Scope Check</button>
+    </div>
+
+    <label for="questionInput">Question</label>
+    <textarea id="questionInput" rows="2">What should we do today across all zones, and how is the $1,800 daily promo budget shared?</textarea>
+    <button id="runBtn" type="button" onclick="runDecision()">Evaluate Decision</button>
+    <p id="statusText" class="meta"></p>
+  </div>
+
+  <div class="panel">
+    <h2>3. Live Signals &amp; Policy Working</h2>
+    <div id="liveSignals" class="meta">Not run yet.</div>
+    <div id="computedTableWrap"></div>
+  </div>
+
+  <div class="panel">
+    <h2>4. Decision Explanation &amp; Audit Trail</h2>
+    <pre id="aiOutput">Run a question above to see the policy evaluation and AI explanation.</pre>
+  </div>
+
+  <script>
+    const DAILY_BUDGET_CAP_USD = 1800;
+
+    function setQ(text) {
+      document.getElementById("questionInput").value = text;
+    }
+
+    // Simple CSV line parser supporting quoted fields
+    function parseCsv(csvText) {
+      const lines = csvText.trim().split(/\r?\n/).filter(Boolean);
+      if (lines.length < 2) return [];
+      const splitRow = (row) => {
+        const out = [];
+        let cur = "";
+        let inQuotes = false;
+        for (let i = 0; i < row.length; i++) {
+          const ch = row[i];
+          if (ch === '"') {
+            inQuotes = !inQuotes;
+          } else if (ch === "," && !inQuotes) {
+            out.push(cur.trim());
+            cur = "";
+          } else {
+            cur += ch;
+          }
+        }
+        out.push(cur.trim());
+        return out;
+      };
+      const headers = splitRow(lines[0]).map(h => h.replace(/^"|"$/g, "").trim());
+      return lines.slice(1).map(line => {
+        const vals = splitRow(line).map(v => v.replace(/^"|"$/g, "").trim());
+        const obj = {};
+        headers.forEach((h, idx) => { obj[h] = vals[idx] ?? ""; });
+        return obj;
+      });
+    }
+
+    function isOutOfScope(q) {
+      const s = q.toLowerCase();
+      const keywords = [
+        "acquire", "acquisition", "renovat", "capex", "capital",
+        "hr", "holiday", "salary", "wage", "union", "legal", "lawsuit",
+        "tax", "boston", "london", "dublin", "paris"
+      ];
+      return keywords.some(k => s.includes(k));
+    }
+
+    function evaluatePolicy(sheetRows, summaryData, weatherData, fxData, question) {
+      const fetchedAt = new Date().toISOString();
+      const threshold = Number(summaryData.booking_rate_p75_threshold_pct ?? 34.26);
+      const zoneMap = {};
+      for (const z of (summaryData.zones || [])) {
+        zoneMap[z.zone_id] = z;
+      }
+
+      const curWeather = weatherData.current || {};
+      const tempC = Number(curWeather.temperature_2m ?? 10);
+      const precipMm = Number(curWeather.precipitation ?? 0);
+      const windKmh = Number(curWeather.wind_speed_10m ?? 10);
+
+      const eurRate = fxData.rates?.EUR ?? null;
+      const gbpRate = fxData.rates?.GBP ?? null;
+      const cadRate = fxData.rates?.CAD ?? null;
+
+      let adverseWeather = precipMm >= 2.0 || windKmh >= 35 || tempC < 0;
+      let fxBoost = (eurRate !== null && eurRate > 0.92) || (cadRate !== null && cadRate > 1.35);
+
+      let rehearsalUsed = false;
+
+      const candidates = sheetRows.map((row, idx) => {
+        const zid = row.zone_id;
+        const zStats = zoneMap[zid] || {};
+        const bookingRate = Number(zStats.booking_rate_pct ?? 0);
+        const rowCount = Number(zStats.row_count ?? 0);
+        const weekendLift = Number(zStats.weekend_lift_pp ?? 0);
+
+        const baseCap = Number(row.base_room_cap ?? 0);
+        const maxOverbook = Number(row.max_overbooking_pct ?? 0);
+        const tier = Number(row.priority_tier ?? 2);
+        const notes = row.notes || "";
+        const liveOverride = (row.rehearsal_live_override || "").trim();
+        const constraintOverride = (row.rehearsal_constraint_override || "").trim();
+
+        let requestedBudget = Number(row.daily_promo_budget_usd ?? 0);
+        let rowAdverseWeather = adverseWeather;
+        let rowFxBoost = fxBoost;
+        let rowRehearsalTags = [];
+
+        if (liveOverride) {
+          rehearsalUsed = true;
+          rowRehearsalTags.push(`live_override=${liveOverride}`);
+          const up = liveOverride.toUpperCase();
+          if (up.includes("STORM") || up.includes("RAIN") || up.includes("ADVERSE") || up.includes("DOWN")) {
+            rowAdverseWeather = true;
+          } else if (up.includes("CLEAR") || up.includes("SURGE") || up.includes("GOOD")) {
+            rowAdverseWeather = false;
+            rowFxBoost = true;
+          }
+        }
+
+        if (constraintOverride) {
+          rehearsalUsed = true;
+          rowRehearsalTags.push(`constraint_override=${constraintOverride}`);
+          const numVal = Number(constraintOverride.replace(/[^0-9.]/g, ""));
+          if (!Number.isNaN(numVal) && numVal >= 0) {
+            requestedBudget = numVal;
+          }
+        }
+
+        // Determine policy action level before budget cap
+        let action = "SELECTIVE BUFFER";
+        let overbookPct = Math.max(1, Math.round(maxOverbook / 2));
+        let reason = "";
+
+        if (bookingRate < 27.0 && !rowFxBoost) {
+          action = "RATE HOLD / CONSERVATIVE";
+          overbookPct = Math.min(2, maxOverbook);
+          reason = `Historical booking rate ${bookingRate.toFixed(2)}% is below 27.0% floor without FX boost.`;
+        } else if (bookingRate >= threshold && !rowAdverseWeather) {
+          action = "SURGE OVERBOOK & BOOST";
+          overbookPct = maxOverbook;
+          reason = `Booking rate ${bookingRate.toFixed(2)}% >= P75 threshold (${threshold.toFixed(2)}%) with supportive live conditions.`;
+        } else if (bookingRate >= threshold && rowAdverseWeather) {
+          if (bookingRate >= 40.0) {
+            action = "SURGE OVERBOOK & BOOST";
+            overbookPct = Math.max(2, maxOverbook - 2);
+            reason = `Booking rate ${bookingRate.toFixed(2)}% >= 40% resilience floor despite adverse weather; moderated buffer.`;
+          } else {
+            action = "SELECTIVE BUFFER";
+            overbookPct = Math.max(1, Math.round(maxOverbook / 2));
+            reason = `Downgraded from SURGE to SELECTIVE due to adverse live weather (precip=${precipMm}mm, wind=${windKmh}km/h, temp=${tempC}C).`;
+          }
+        } else {
+          action = "SELECTIVE BUFFER";
+          overbookPct = Math.max(1, Math.round(maxOverbook / 2));
+          reason = `Booking rate ${bookingRate.toFixed(2)}% sits between 27.0% and P75 (${threshold.toFixed(2)}%) or has FX/rehearsal support.`;
+        }
+
+        if (notes) {
+          reason += ` Note applied: "${notes}".`;
+        }
+        if (rowRehearsalTags.length) {
+          reason += ` [Rehearsal: ${rowRehearsalTags.join(", ")}]`;
+        }
+
+        return {
+          idx,
+          zone_id: zid,
+          zone_name: row.zone_name,
+          base_room_cap: baseCap,
+          booking_rate_pct: bookingRate,
+          row_count: rowCount,
+          weekend_lift_pp: weekendLift,
+          priority_tier: tier,
+          action,
+          overbook_pct: overbookPct,
+          requested_budget_usd: requestedBudget,
+          allocated_budget_usd: 0,
+          budget_status: "PENDING",
+          reason
+        };
+      });
+
+      // Sort by policy priority:
+      // 1) SURGE OVERBOOK & BOOST first, then SELECTIVE BUFFER, then RATE HOLD / CONSERVATIVE
+      // 2) priority_tier ascending (1 before 2)
+      // 3) booking_rate_pct descending
+      // 4) zone_id ascending tie-break
+      const rankAction = (a) => (a === "SURGE OVERBOOK & BOOST" ? 0 : a === "SELECTIVE BUFFER" ? 1 : 2);
+      const ordered = [...candidates].sort((a, b) => {
+        if (rankAction(a.action) !== rankAction(b.action)) return rankAction(a.action) - rankAction(b.action);
+        if (a.priority_tier !== b.priority_tier) return a.priority_tier - b.priority_tier;
+        if (b.booking_rate_pct !== a.booking_rate_pct) return b.booking_rate_pct - a.booking_rate_pct;
+        return a.zone_id.localeCompare(b.zone_id);
+      });
+
+      let remainingBudget = DAILY_BUDGET_CAP_USD;
+      for (const item of ordered) {
+        if (item.action === "RATE HOLD / CONSERVATIVE") {
+          item.allocated_budget_usd = 0;
+          item.budget_status = "HELD ($0 promo)";
+        } else if (remainingBudget >= item.requested_budget_usd) {
+          item.allocated_budget_usd = item.requested_budget_usd;
+          remainingBudget -= item.requested_budget_usd;
+          item.budget_status = "FUNDED";
+        } else if (remainingBudget > 0) {
+          const shortfall = item.requested_budget_usd - remainingBudget;
+          item.allocated_budget_usd = remainingBudget;
+          remainingBudget = 0;
+          item.budget_status = `PARTIAL (shortfall $${shortfall.toFixed(0)})`;
+        } else {
+          item.allocated_budget_usd = 0;
+          item.budget_status = `BUDGET DEFERRED (shortfall $${item.requested_budget_usd.toFixed(0)})`;
+        }
+      }
+
+      // Restore original sheet row order for display while keeping allocation rank
+      const finalRows = candidates.map(c => ordered.find(o => o.zone_id === c.zone_id));
+
+      return {
+        evaluated_at_utc: fetchedAt,
+        rehearsal_mode: rehearsalUsed,
+        question_out_of_scope: isOutOfScope(question),
+        sources: {
+          big_data_summary: "summary.json (Inside Airbnb Albany calendar+listings, 176,785 rows after min_nights<=30)",
+          google_sheet_csv: document.getElementById("sheetUrl").value,
+          live_weather: "Open-Meteo (lat=42.6526, lon=-73.7562, Albany NY)",
+          live_fx: "Frankfurter / ECB (base=USD)"
+        },
+        live_values: {
+          temperature_c: tempC,
+          precipitation_mm: precipMm,
+          wind_speed_kmh: windKmh,
+          eur_per_usd: eurRate,
+          gbp_per_usd: gbpRate,
+          cad_per_usd: cadRate,
+          adverse_weather_flag: adverseWeather,
+          fx_boost_flag: fxBoost
+        },
+        budget: {
+          daily_cap_usd: DAILY_BUDGET_CAP_USD,
+          total_requested_usd: finalRows.reduce((s, r) => s + r.requested_budget_usd, 0),
+          total_allocated_usd: finalRows.reduce((s, r) => s + r.allocated_budget_usd, 0),
+          remaining_budget_usd: remainingBudget
+        },
+        p75_threshold_pct: threshold,
+        zones: finalRows,
+        big_data_insights_reference: {
+          rows_after_prep: summaryData.rows_after_prep,
+          booking_rate_p75_threshold_pct: summaryData.booking_rate_p75_threshold_pct,
+          monthly_pattern_note: "September peaks at 43.81% vs February trough at 22.74%; Saturday (31.21%) & Friday (31.17%) lead weekdays/weekends.",
+          misleading_volume_note: "Zone_1_SIXTH WARD has the most rows (41,288) at 29.42% booking rate, whereas Zone_5_THIRTEENTH WARD has 15,330 rows at 45.28%."
+        }
+      };
+    }
+
+    function renderTable(result) {
+      const s = result.live_values;
+      document.getElementById("liveSignals").innerHTML = `
+        <strong>Timestamp (UTC):</strong> ${result.evaluated_at_utc} |
+        <strong>Mode:</strong> ${result.rehearsal_mode ? "REHEARSAL OVERRIDE ACTIVE" : "Normal Live Run"} |
+        <strong>Albany Weather:</strong> ${s.temperature_c}°C, precip ${s.precipitation_mm} mm, wind ${s.wind_speed_kmh} km/h |
+        <strong>FX (1 USD):</strong> EUR ${s.eur_per_usd ?? "N/A"}, GBP ${s.gbp_per_usd ?? "N/A"}, CAD ${s.cad_per_usd ?? "N/A"} |
+        <strong>Promo Budget:</strong> $${result.budget.total_allocated_usd.toFixed(0)} / $${result.budget.daily_cap_usd} cap (requested $${result.budget.total_requested_usd.toFixed(0)})
+      `;
+
+      const rowsHtml = result.zones.map(z => `
+        <tr>
+          <td><strong>${z.zone_id}</strong><br/><span class="meta">${z.zone_name}</span></td>
+          <td>${z.booking_rate_pct.toFixed(2)}%<br/><span class="meta">Rows: ${z.row_count.toLocaleString()}</span></td>
+          <td><strong>${z.action}</strong><br/><span class="meta">Overbook: ${z.overbook_pct}%</span></td>
+          <td>Req: $${z.requested_budget_usd.toFixed(0)}<br/>Alloc: <strong>$${z.allocated_budget_usd.toFixed(0)}</strong><br/><span class="meta">${z.budget_status}</span></td>
+          <td>${z.reason}</td>
+        </tr>
+      `).join("");
+
+      document.getElementById("computedTableWrap").innerHTML = `
+        <table>
+          <thead>
+            <tr>
+              <th>Zone</th>
+              <th>Hist. Booking Rate</th>
+              <th>Recommended Action</th>
+              <th>Promo Spend</th>
+              <th>Policy Working &amp; Sources</th>
+            </tr>
+          </thead>
+          <tbody>${rowsHtml}</tbody>
+        </table>
+      `;
+    }
+
+    async function runDecision() {
+      const btn = document.getElementById("runBtn");
+      const status = document.getElementById("statusText");
+      const out = document.getElementById("aiOutput");
+      const question = document.getElementById("questionInput").value.trim();
+      const sheetUrl = document.getElementById("sheetUrl").value.trim();
+      const workerUrl = document.getElementById("workerUrl").value.trim();
+
+      if (!question) return;
+      btn.disabled = true;
+      status.textContent = "Fetching summary.json, live Google Sheet CSV, Open-Meteo, and Frankfurter FX...";
+
+      try {
+        const [summaryRes, sheetRes, weatherRes, fxRes] = await Promise.all([
+          fetch("./summary.json", { cache: "no-store" }),
+          fetch(sheetUrl, { cache: "no-store" }),
+          fetch("https://api.open-meteo.com/v1/forecast?latitude=42.6526&longitude=-73.7562&current=temperature_2m,precipitation,wind_speed_10m", { cache: "no-store" }),
+          fetch("https://api.frankfurter.app/latest?from=USD&to=EUR,GBP,CAD", { cache: "no-store" })
+        ]);
+
+        if (!summaryRes.ok) throw new Error("Failed to load summary.json");
+        if (!sheetRes.ok) throw new Error("Failed to load Google Sheet CSV");
+        if (!weatherRes.ok) throw new Error("Failed to load Open-Meteo live weather");
+        if (!fxRes.ok) throw new Error("Failed to load Frankfurter live FX");
+
+        const summaryData = await summaryRes.json();
+        const sheetCsv = await sheetRes.text();
+        const weatherData = await weatherRes.json();
+        const fxData = await fxRes.json();
+        const sheetRows = parseCsv(sheetCsv);
+
+        const computed = evaluatePolicy(sheetRows, summaryData, weatherData, fxData, question);
+        renderTable(computed);
+
+        if (computed.question_out_of_scope) {
+          out.textContent =
+            "OUT OF SCOPE: This question falls outside daily overbooking buffer and promotional budget allocation across the 8 Albany zones.\n" +
+            "Please route capital/property acquisitions or renovations to Finance/CFO, HR/staffing policies to People & HR, or tax/legal compliance to Legal.";
+          status.textContent = "Completed (Out-of-Scope handled deterministically).";
+          return;
+        }
+
+        if (!workerUrl || workerUrl.includes("YOUR_CLOUDFLARE_WORKER_URL")) {
+          out.textContent =
+            "Deterministic policy numbers computed above (see table). Add your deployed Cloudflare Worker URL to get the AI narrative explanation.\n\n" +
+            JSON.stringify(computed, null, 2);
+          status.textContent = "Completed local policy calculation (Worker URL not set yet).";
+          return;
+        }
+
+        status.textContent = "Calling server-side AI proxy for explanation...";
+        const aiRes = await fetch(workerUrl, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            messages: [
+              {
+                role: "system",
+                content:
+                  "You are a decision-support assistant for the Revenue & Commercial Director at Celtic Crest Hotels. " +
+                  "Explain the pre-computed Decision Policy results accurately using ONLY the numbers, timestamps, sources, notes, rehearsal flags, and budget allocations provided. " +
+                  "Never invent numbers. State clearly that AI can make mistakes and a person makes the final decision. " +
+                  "If a question is out of scope, say so directly."
+              },
+              {
+                role: "user",
+                content: `Question: ${question}\n\nComputed Policy & Data Context:\n${JSON.stringify(computed, null, 2)}`
+              }
+            ]
+          })
+        });
+
+        const aiData = await aiRes.json();
+        const reply = aiData?.choices?.[0]?.message?.content || JSON.stringify(aiData, null, 2);
+        out.textContent = reply;
+        status.textContent = "Completed at " + new Date().toLocaleTimeString();
+      } catch (err) {
+        out.textContent = "Error running decision tool: " + err.message;
+        status.textContent = "Error — check console/sources.";
+      } finally {
+        btn.disabled = false;
+      }
+    }
+  </script>
+</body>
+</html>
