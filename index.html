@@ -31,31 +31,32 @@
 
     body {
       margin: 0;
-      font-family: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
       background: var(--bg);
       color: var(--ink);
       line-height: 1.55;
+      -webkit-text-size-adjust: 100%;
     }
 
     /* Top Brand Bar */
     .topbar {
       background: var(--header-bg);
       color: var(--header-ink);
-      padding: 28px 24px 44px;
+      padding: 24px 18px 38px;
       border-bottom: 3px solid var(--gold);
     }
     .topbar-inner {
-      max-width: 1160px;
+      max-width: 1140px;
       margin: 0 auto;
       display: flex;
       justify-content: space-between;
       align-items: flex-end;
       flex-wrap: wrap;
-      gap: 16px;
+      gap: 14px;
     }
     .brand-tag {
-      font-size: 0.75rem;
-      letter-spacing: 0.12em;
+      font-size: 0.72rem;
+      letter-spacing: 0.11em;
       text-transform: uppercase;
       color: var(--gold);
       font-weight: 700;
@@ -63,15 +64,15 @@
     }
     .topbar h1 {
       margin: 0 0 6px;
-      font-size: 1.8rem;
+      font-size: clamp(1.35rem, 4vw, 1.8rem);
       font-weight: 700;
       letter-spacing: -0.02em;
     }
     .topbar p {
       margin: 0;
       color: #d4d4d8;
-      font-size: 0.95rem;
-      max-width: 720px;
+      font-size: 0.92rem;
+      max-width: 700px;
     }
     .role-pill {
       background: rgba(255, 255, 255, 0.08);
@@ -84,9 +85,9 @@
     .role-pill strong { color: #ffffff; }
 
     .wrap {
-      max-width: 1160px;
-      margin: -24px auto 48px;
-      padding: 0 24px;
+      max-width: 1140px;
+      margin: -20px auto 44px;
+      padding: 0 16px;
     }
 
     /* Governance Strip */
@@ -95,10 +96,10 @@
       border: 1px solid #ecd8a4;
       border-left: 4px solid var(--gold);
       color: #5c4312;
-      padding: 12px 16px;
+      padding: 12px 14px;
       border-radius: 10px;
-      font-size: 0.9rem;
-      margin-bottom: 20px;
+      font-size: 0.88rem;
+      margin-bottom: 16px;
       box-shadow: 0 2px 8px rgba(0, 0, 0, 0.04);
     }
 
@@ -107,28 +108,32 @@
       background: var(--surface);
       border: 1px solid var(--line);
       border-radius: 14px;
-      padding: 22px 24px;
-      margin-bottom: 20px;
+      padding: 18px;
+      margin-bottom: 16px;
       box-shadow: 0 4px 16px rgba(24, 24, 27, 0.04);
     }
+    @media (min-width: 720px) {
+      .panel { padding: 22px 24px; margin-bottom: 20px; }
+    }
+
     .panel-head {
       display: flex;
       justify-content: space-between;
       align-items: center;
       flex-wrap: wrap;
-      gap: 10px;
-      margin-bottom: 16px;
-      padding-bottom: 12px;
+      gap: 8px;
+      margin-bottom: 14px;
+      padding-bottom: 10px;
       border-bottom: 1px solid var(--line);
     }
     .panel-title {
       margin: 0;
-      font-size: 1.12rem;
+      font-size: 1.08rem;
       font-weight: 700;
       color: var(--ink);
     }
     .panel-sub {
-      font-size: 0.84rem;
+      font-size: 0.82rem;
       color: var(--muted);
     }
 
@@ -143,11 +148,12 @@
       background: var(--zinc-bg);
       color: var(--ink);
       border: 1px solid #d4d4d8;
-      padding: 7px 13px;
+      padding: 8px 13px;
       border-radius: 999px;
-      font-size: 0.83rem;
+      font-size: 0.82rem;
       font-weight: 600;
       cursor: pointer;
+      min-height: 36px;
       transition: all 0.15s ease;
     }
     .chip:hover {
@@ -177,7 +183,7 @@
     .controls {
       display: flex;
       align-items: center;
-      gap: 14px;
+      gap: 12px;
       margin-top: 12px;
       flex-wrap: wrap;
     }
@@ -185,50 +191,58 @@
       background: var(--header-bg);
       color: #ffffff;
       border: none;
-      padding: 11px 22px;
+      padding: 12px 22px;
       border-radius: 10px;
-      font-size: 0.94rem;
+      font-size: 0.95rem;
       font-weight: 600;
       cursor: pointer;
-      transition: transform 0.1s ease, background 0.15s ease;
+      min-height: 44px;
+      transition: background 0.15s ease;
     }
     .btn-run:hover { background: #27272a; }
-    .btn-run:active { transform: scale(0.99); }
     .btn-run:disabled { background: #a1a1aa; cursor: not-allowed; }
-    .status { font-size: 0.86rem; color: var(--muted); margin: 0; }
+    .status { font-size: 0.85rem; color: var(--muted); margin: 0; }
 
     /* KPI Strip */
     .kpis {
       display: grid;
       grid-template-columns: repeat(4, 1fr);
-      gap: 14px;
-      margin-bottom: 18px;
+      gap: 12px;
+      margin-bottom: 16px;
     }
-    @media (max-width: 920px) { .kpis { grid-template-columns: repeat(2, 1fr); } }
-    @media (max-width: 520px) { .kpis { grid-template-columns: 1fr; } }
+    @media (max-width: 900px) { .kpis { grid-template-columns: repeat(2, 1fr); } }
+    @media (max-width: 480px) { .kpis { grid-template-columns: 1fr; } }
 
     .kpi {
       background: #fafaf9;
       border: 1px solid var(--line);
       border-radius: 12px;
-      padding: 14px 16px;
+      padding: 12px 14px;
     }
     .kpi-k {
-      font-size: 0.72rem;
+      font-size: 0.7rem;
       font-weight: 700;
       text-transform: uppercase;
       letter-spacing: 0.06em;
       color: var(--muted);
     }
     .kpi-v {
-      font-size: 1.15rem;
+      font-size: 1.08rem;
       font-weight: 700;
       color: var(--ink);
-      margin: 4px 0 2px;
+      margin: 3px 0 2px;
     }
-    .kpi-d { font-size: 0.8rem; color: var(--muted); }
+    .kpi-d { font-size: 0.78rem; color: var(--muted); }
 
-    /* Table */
+    /* Desktop Table + Mobile Cards */
+    .desktop-only { display: block; }
+    .mobile-only { display: none; }
+
+    @media (max-width: 720px) {
+      .desktop-only { display: none; }
+      .mobile-only { display: flex; flex-direction: column; gap: 12px; }
+    }
+
     .table-box {
       overflow-x: auto;
       border: 1px solid var(--line);
@@ -237,12 +251,12 @@
     table {
       width: 100%;
       border-collapse: collapse;
-      font-size: 0.9rem;
+      font-size: 0.89rem;
     }
     th {
       background: #f4f4f5;
       color: var(--muted);
-      font-size: 0.75rem;
+      font-size: 0.74rem;
       text-transform: uppercase;
       letter-spacing: 0.05em;
       padding: 11px 14px;
@@ -250,18 +264,43 @@
       border-bottom: 1px solid var(--line);
     }
     td {
-      padding: 13px 14px;
+      padding: 12px 14px;
       border-bottom: 1px solid var(--line);
       vertical-align: top;
     }
     tr:last-child td { border-bottom: none; }
     tr:hover td { background: #fafafa; }
 
+    .zone-card {
+      background: #fafaf9;
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      padding: 14px;
+    }
+    .zone-card-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 8px;
+      margin-bottom: 8px;
+    }
+    .zone-card-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      font-size: 0.84rem;
+      margin: 8px 0;
+      padding: 8px 10px;
+      background: #ffffff;
+      border-radius: 8px;
+      border: 1px solid var(--line);
+    }
+
     .badge {
       display: inline-block;
       padding: 3px 9px;
       border-radius: 999px;
-      font-size: 0.74rem;
+      font-size: 0.73rem;
       font-weight: 700;
     }
     .b-surge { background: var(--emerald-bg); color: var(--emerald-ink); border: 1px solid var(--emerald-line); }
@@ -284,33 +323,64 @@
       border-radius: 999px;
     }
 
-    /* AI Brief */
+    /* Rendered AI Brief */
     .brief {
       background: #fafaf9;
       border: 1px solid var(--line);
       border-left: 4px solid var(--gold);
       border-radius: 10px;
-      padding: 18px 20px;
-      font-size: 0.95rem;
-      white-space: pre-wrap;
-      line-height: 1.65;
+      padding: 16px 18px;
+      font-size: 0.93rem;
+      line-height: 1.6;
     }
+    .brief h3, .brief h4 {
+      margin: 14px 0 6px;
+      font-size: 0.98rem;
+      color: var(--ink);
+    }
+    .brief h3:first-child, .brief h4:first-child { margin-top: 0; }
+    .brief p { margin: 6px 0; }
+    .brief ul { margin: 6px 0 10px; padding-left: 20px; }
+    .brief li { margin-bottom: 5px; }
+    .brief table { margin: 10px 0; background: #ffffff; font-size: 0.82rem; }
+    .brief th, .brief td { padding: 8px 10px; }
     .brief.err {
       background: var(--rose-bg);
       border-color: #fecdd3;
       border-left-color: #e11d48;
       color: var(--rose-ink);
     }
+
     .placeholder {
-      padding: 28px;
+      padding: 24px;
       text-align: center;
       color: var(--muted);
       background: #fafafa;
       border: 1px dashed #d4d4d8;
       border-radius: 10px;
-      font-size: 0.92rem;
+      font-size: 0.9rem;
     }
-    .subtle { font-size: 0.8rem; color: var(--muted); }
+    .subtle { font-size: 0.79rem; color: var(--muted); }
+
+    details.guide-box {
+      background: #fafaf9;
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      padding: 14px 18px;
+    }
+    details.guide-box summary {
+      font-weight: 700;
+      font-size: 0.95rem;
+      cursor: pointer;
+      color: var(--ink);
+    }
+    details.guide-box ol {
+      margin: 10px 0 0;
+      padding-left: 20px;
+      font-size: 0.88rem;
+      color: var(--muted);
+    }
+    details.guide-box li { margin-bottom: 6px; }
   </style>
 </head>
 <body>
@@ -325,7 +395,7 @@
         </p>
       </div>
       <div class="role-pill">
-        <strong>Decision Owner:</strong> Revenue &amp; Commercial Director<br/>
+        <strong>Role:</strong> Revenue &amp; Commercial Director<br/>
         <strong>Daily Promo Cap:</strong> $1,800 USD
       </div>
     </div>
@@ -339,8 +409,8 @@
 
     <section class="panel">
       <div class="panel-head">
-        <h2 class="panel-title">Ask a Decision Question</h2>
-        <span class="panel-sub">P75 Historical Booking Threshold: <strong>34.26%</strong></span>
+        <h2 class="panel-title">1. Ask a Decision Question</h2>
+        <span class="panel-sub">P75 Threshold: <strong>34.26%</strong></span>
       </div>
 
       <div class="chips">
@@ -355,28 +425,38 @@
 
       <div class="controls">
         <button id="runBtn" class="btn-run" type="button" onclick="runDecision()">Evaluate Decision</button>
-        <p id="statusText" class="status">Select a question or click Evaluate Decision to run live checks.</p>
+        <p id="statusText" class="status">Tap a chip or Evaluate Decision to run live checks.</p>
       </div>
     </section>
 
     <section class="panel">
       <div class="panel-head">
-        <h2 class="panel-title">Live Signals &amp; Zone Allocation</h2>
+        <h2 class="panel-title">2. Live Signals &amp; Zone Allocation</h2>
         <span id="modeBadge" class="badge b-hold">Standby</span>
       </div>
       <div id="liveSignals">
-        <div class="placeholder">Live Albany weather, USD exchange rates, and the 8-zone allocation table will appear here once evaluated.</div>
+        <div class="placeholder">Live Albany weather, USD exchange rates, and the 8-zone allocation will appear here once evaluated.</div>
       </div>
       <div id="computedTableWrap"></div>
     </section>
 
     <section class="panel">
       <div class="panel-head">
-        <h2 class="panel-title">Commercial Director Brief</h2>
+        <h2 class="panel-title">3. Commercial Director Brief</h2>
         <span class="panel-sub">Grounded in computed policy outputs</span>
       </div>
-      <div id="aiOutput" class="brief">Run a decision question above to view the summary explanation.</div>
+      <div id="aiOutput" class="brief"><p>Run a decision question above to view the summary explanation.</p></div>
     </section>
+
+    <details class="guide-box">
+      <summary>Mobile Guide: How to Use This Tool on a Phone &amp; What Data Is Used</summary>
+      <ol>
+        <li><strong>Open &amp; Save:</strong> Open this URL in your mobile browser and tap <em>Add to Home Screen</em> for quick daily access.</li>
+        <li><strong>Choose or Type a Question:</strong> Tap one of the 5 quick chips or type a short question in plain words, then tap <strong>Evaluate Decision</strong>.</li>
+        <li><strong>What Data Is Loaded Automatically:</strong> Historical booking rates from 176,785 Albany records (<code>summary.json</code>), live room caps and promo requests from the linked Google Sheet, current Albany weather, and live USD exchange rates.</li>
+        <li><strong>Review &amp; Decide:</strong> Compare each zone's recommended buffer and dollar share, read the brief below, and make the final operational call yourself.</li>
+      </ol>
+    </details>
 
   </main>
 
@@ -387,6 +467,89 @@
 
     function setQ(text) {
       document.getElementById("questionInput").value = text;
+    }
+
+    function escapeHtml(str) {
+      return String(str)
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+    }
+
+    function formatInline(text) {
+      return escapeHtml(text)
+        .replace(/\*\*([^*]+)\*\*/g, "<strong>$1</strong>")
+        .replace(/\*([^*]+)\*/g, "<em>$1</em>")
+        .replace(/`([^`]+)`/g, "<code>$1</code>");
+    }
+
+    function markdownToHtml(md) {
+      const lines = md.split(/\r?\n/);
+      let html = "";
+      let inList = false;
+      let tableRows = [];
+
+      const flushList = () => {
+        if (inList) {
+          html += "</ul>";
+          inList = false;
+        }
+      };
+
+      const flushTable = () => {
+        if (!tableRows.length) return;
+        const parsed = tableRows
+          .map(r => r.replace(/^\||\|$/g, "").split("|").map(c => c.trim()))
+          .filter(cells => !cells.every(c => /^:?-{2,}:?$/.test(c)));
+        if (parsed.length) {
+          html += '<div class="table-box"><table><thead><tr>';
+          parsed[0].forEach(h => { html += `<th>${formatInline(h)}</th>`; });
+          html += "</tr></thead><tbody>";
+          parsed.slice(1).forEach(row => {
+            html += "<tr>";
+            row.forEach(cell => { html += `<td>${formatInline(cell)}</td>`; });
+            html += "</tr>";
+          });
+          html += "</tbody></table></div>";
+        }
+        tableRows = [];
+      };
+
+      for (const rawLine of lines) {
+        const line = rawLine.trim();
+        if (!line) {
+          flushList();
+          flushTable();
+          continue;
+        }
+        if (line.startsWith("|") && line.endsWith("|")) {
+          flushList();
+          tableRows.push(line);
+          continue;
+        }
+        flushTable();
+
+        if (line.startsWith("### ")) {
+          flushList();
+          html += `<h4>${formatInline(line.slice(4))}</h4>`;
+        } else if (line.startsWith("## ")) {
+          flushList();
+          html += `<h3>${formatInline(line.slice(3))}</h3>`;
+        } else if (/^[-*]\s+/.test(line)) {
+          if (!inList) {
+            html += "<ul>";
+            inList = true;
+          }
+          html += `<li>${formatInline(line.replace(/^[-*]\s+/, ""))}</li>`;
+        } else {
+          flushList();
+          html += `<p>${formatInline(line)}</p>`;
+        }
+      }
+      flushList();
+      flushTable();
+      return html || `<p>${escapeHtml(md)}</p>`;
     }
 
     function parseCsv(csvText) {
@@ -678,29 +841,54 @@
         return `
           <tr>
             <td>
-              <strong>${z.zone_id}</strong><br/>
-              <span class="subtle">${z.zone_name} • Tier ${z.priority_tier}</span>
+              <strong>${escapeHtml(z.zone_id)}</strong><br/>
+              <span class="subtle">${escapeHtml(z.zone_name)} • Tier ${z.priority_tier}</span>
             </td>
             <td>
               <strong>${z.booking_rate_pct.toFixed(2)}%</strong><br/>
               <span class="subtle">${z.row_count.toLocaleString()} records</span>
             </td>
             <td>
-              <span class="badge ${actionClass(z.action)}">${z.action}</span><br/>
+              <span class="badge ${actionClass(z.action)}">${escapeHtml(z.action)}</span><br/>
               <span class="subtle" style="display:inline-block;margin-top:5px;">Overbook: <strong>${z.overbook_pct}%</strong> (${z.base_room_cap} rooms)</span>
             </td>
             <td style="min-width:155px;">
               <strong>$${z.allocated_budget_usd.toFixed(0)}</strong> <span class="subtle">/ $${z.requested_budget_usd.toFixed(0)}</span><br/>
-              <span class="badge ${budgetClass(z.budget_status)}" style="margin-top:4px;">${z.budget_status}</span>
+              <span class="badge ${budgetClass(z.budget_status)}" style="margin-top:4px;">${escapeHtml(z.budget_status)}</span>
               <div class="bar-track"><div class="bar-fill" style="width:${pct}%"></div></div>
             </td>
-            <td>${z.reason}</td>
+            <td>${escapeHtml(z.reason)}</td>
           </tr>
         `;
       }).join("");
 
+      const mobileCardsHtml = result.zones.map(z => {
+        const pct = z.requested_budget_usd > 0
+          ? Math.min(100, Math.round((z.allocated_budget_usd / z.requested_budget_usd) * 100))
+          : 0;
+        return `
+          <div class="zone-card">
+            <div class="zone-card-top">
+              <div>
+                <strong>${escapeHtml(z.zone_id)}</strong><br/>
+                <span class="subtle">${escapeHtml(z.zone_name)} • Tier ${z.priority_tier}</span>
+              </div>
+              <span class="badge ${actionClass(z.action)}">${escapeHtml(z.action)}</span>
+            </div>
+            <div class="zone-card-grid">
+              <div><span class="subtle">Booking Rate</span><br/><strong>${z.booking_rate_pct.toFixed(2)}%</strong></div>
+              <div><span class="subtle">Overbook Cap</span><br/><strong>${z.overbook_pct}%</strong> <span class="subtle">(${z.base_room_cap} rm)</span></div>
+              <div><span class="subtle">Promo Spend</span><br/><strong>$${z.allocated_budget_usd.toFixed(0)}</strong> <span class="subtle">/ $${z.requested_budget_usd.toFixed(0)}</span></div>
+              <div><span class="subtle">Status</span><br/><span class="badge ${budgetClass(z.budget_status)}">${escapeHtml(z.budget_status)}</span></div>
+            </div>
+            <div class="bar-track" style="margin-bottom:8px;"><div class="bar-fill" style="width:${pct}%"></div></div>
+            <div class="subtle" style="color:var(--ink);">${escapeHtml(z.reason)}</div>
+          </div>
+        `;
+      }).join("");
+
       document.getElementById("computedTableWrap").innerHTML = `
-        <div class="table-box">
+        <div class="table-box desktop-only">
           <table>
             <thead>
               <tr>
@@ -714,6 +902,7 @@
             <tbody>${rowsHtml}</tbody>
           </table>
         </div>
+        <div class="mobile-only">${mobileCardsHtml}</div>
       `;
     }
 
@@ -757,11 +946,13 @@
         renderTable(computed);
 
         if (computed.question_out_of_scope) {
-          out.textContent =
-            "OUT OF SCOPE: This question sits outside daily room overbooking and promotional spend decisions for the 8 Albany zones.\n\n" +
-            "• Capital expenditures, acquisitions, or renovations → Finance / CFO\n" +
-            "• Employee holiday, wage, or staffing rules → People & HR\n" +
-            "• Tax or regulatory matters → Legal & Compliance";
+          out.innerHTML =
+            "<p><strong>OUT OF SCOPE:</strong> This question sits outside daily room overbooking and promotional spend decisions for the 8 Albany zones.</p>" +
+            "<ul>" +
+            "<li>Capital expenditures, acquisitions, or renovations → <strong>Finance / CFO</strong></li>" +
+            "<li>Employee holiday, wage, or staffing rules → <strong>People &amp; HR</strong></li>" +
+            "<li>Tax or regulatory matters → <strong>Legal &amp; Compliance</strong></li>" +
+            "</ul>";
           status.textContent = "Completed (Out-of-Scope guardrail).";
           return;
         }
@@ -789,11 +980,11 @@
 
         const aiData = await aiRes.json();
         const reply = aiData?.choices?.[0]?.message?.content || JSON.stringify(aiData, null, 2);
-        out.textContent = reply;
+        out.innerHTML = markdownToHtml(reply);
         status.textContent = "Updated at " + new Date().toLocaleTimeString();
       } catch (err) {
         out.classList.add("err");
-        out.textContent = "Error running decision tool: " + err.message;
+        out.innerHTML = `<p><strong>Error running decision tool:</strong> ${escapeHtml(err.message)}</p>`;
         status.textContent = "Error — see brief below.";
       } finally {
         btn.disabled = false;
