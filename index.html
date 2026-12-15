@@ -31,7 +31,7 @@
 
     body {
       margin: 0;
-      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      font-family: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
       background: var(--bg);
       color: var(--ink);
       line-height: 1.55;
@@ -342,8 +342,8 @@
     .brief p { margin: 6px 0; }
     .brief ul { margin: 6px 0 10px; padding-left: 20px; }
     .brief li { margin-bottom: 5px; }
-    .brief table { margin: 10px 0; background: #ffffff; font-size: 0.82rem; }
-    .brief th, .brief td { padding: 8px 10px; }
+    .brief table { margin: 10px 0; background: #ffffff; font-size: 0.85rem; }
+    .brief th, .brief td { padding: 10px 12px; }
     .brief.err {
       background: var(--rose-bg);
       border-color: #fecdd3;
@@ -478,10 +478,12 @@
     }
 
     function formatInline(text) {
-      return escapeHtml(text)
+      const escaped = escapeHtml(text)
         .replace(/\*\*([^*]+)\*\*/g, "<strong>$1</strong>")
         .replace(/\*([^*]+)\*/g, "<em>$1</em>")
         .replace(/`([^`]+)`/g, "<code>$1</code>");
+      // Allow clean line breaks inside table cells
+      return escaped.replace(/&lt;br\s*\/?&gt;/gi, "<br/>");
     }
 
     function markdownToHtml(md) {
@@ -550,6 +552,47 @@
       flushList();
       flushTable();
       return html || `<p>${escapeHtml(md)}</p>`;
+    }
+
+    function buildZoneSummaryTableHtml(zones) {
+      const rows = zones.map(z => {
+        const statusLower = z.budget_status.toLowerCase();
+        let budgetText = `$${z.allocated_budget_usd.toFixed(0)} allocated`;
+        if (statusLower.includes("funded")) {
+          budgetText = `$${z.allocated_budget_usd.toFixed(0)} fully funded`;
+        } else if (statusLower.includes("partial") || statusLower.includes("deferred")) {
+          const cleanStatus = z.budget_status
+            .replace(/^BUDGET\s+/i, "")
+            .replace(/shortfall\s+(\$\d+)/i, "$1 short")
+            .toLowerCase();
+          budgetText = `$${z.allocated_budget_usd.toFixed(0)} (${cleanStatus})`;
+        }
+
+        const zoneLabel = z.zone_name ? `${z.zone_id} – ${z.zone_name}` : z.zone_id;
+        return `
+          <tr>
+            <td><strong>${escapeHtml(zoneLabel)}</strong></td>
+            <td>
+              <strong>Action:</strong> ${escapeHtml(z.action)} (${z.overbook_pct}% over-book)<br/>
+              <strong>Budget:</strong> ${escapeHtml(budgetText)}
+            </td>
+          </tr>
+        `;
+      }).join("");
+
+      return `
+        <div class="table-box">
+          <table>
+            <thead>
+              <tr>
+                <th>Zone</th>
+                <th>Action &amp; Budget Allocation</th>
+              </tr>
+            </thead>
+            <tbody>${rows}</tbody>
+          </table>
+        </div>
+      `;
     }
 
     function parseCsv(csvText) {
@@ -968,6 +1011,7 @@
                 content:
                   "You are an executive decision-support assistant for the Revenue & Commercial Director at Celtic Crest Hotels. " +
                   "Present a concise, scannable brief using short bullet points and exact numbers from the computed policy data. " +
+                  "Do NOT repeat the 8-zone allocation table because a dedicated 2-column zone table is rendered directly alongside your brief. " +
                   "Never invent figures. End with one short sentence stating that AI can make mistakes and a person makes the final decision."
               },
               {
@@ -980,7 +1024,8 @@
 
         const aiData = await aiRes.json();
         const reply = aiData?.choices?.[0]?.message?.content || JSON.stringify(aiData, null, 2);
-        out.innerHTML = markdownToHtml(reply);
+        const zoneTableHtml = buildZoneSummaryTableHtml(computed.zones);
+        out.innerHTML = `${zoneTableHtml}${markdownToHtml(reply)}`;
         status.textContent = "Updated at " + new Date().toLocaleTimeString();
       } catch (err) {
         out.classList.add("err");
