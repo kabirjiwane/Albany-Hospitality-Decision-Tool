@@ -3,133 +3,434 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Celtic Crest Hotels — Albany Overbooking & Promo Decision Tool</title>
+  <title>Celtic Crest Hotels — Albany Revenue & Overbooking Advisor</title>
   <style>
+    :root {
+      --navy: #0f172a;
+      --navy-light: #1e293b;
+      --accent: #1d4ed8;
+      --accent-hover: #1e40af;
+      --accent-soft: #eff6ff;
+      --bg: #f1f5f9;
+      --card: #ffffff;
+      --border: #e2e8f0;
+      --text: #0f172a;
+      --muted: #475569;
+      --green-bg: #dcfce7;
+      --green-text: #166534;
+      --amber-bg: #fef3c7;
+      --amber-text: #92400e;
+      --slate-bg: #f1f5f9;
+      --slate-text: #334155;
+      --red-bg: #fee2e2;
+      --red-text: #991b1b;
+    }
+
+    * { box-sizing: border-box; }
+
     body {
-      font-family: Arial, sans-serif;
-      max-width: 1100px;
-      margin: 24px auto;
-      padding: 0 16px;
-      line-height: 1.5;
-      color: #1f2937;
-      background: #f9fafb;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      margin: 0;
+      padding: 0;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.55;
     }
-    h1, h2, h3 { margin-top: 0; }
-    .disclaimer {
-      background: #fef3c7;
-      border: 1px solid #f59e0b;
-      padding: 10px 14px;
-      border-radius: 6px;
-      margin-bottom: 18px;
-      font-size: 0.95rem;
+
+    /* Executive Top Header */
+    .hero {
+      background: linear-gradient(135deg, var(--navy) 0%, var(--navy-light) 100%);
+      color: #ffffff;
+      padding: 28px 20px 32px;
+      border-bottom: 4px solid #3b82f6;
     }
-    .panel {
-      background: #ffffff;
-      border: 1px solid #e5e7eb;
-      border-radius: 8px;
-      padding: 16px;
-      margin-bottom: 18px;
+    .hero-inner {
+      max-width: 1140px;
+      margin: 0 auto;
     }
-    label { font-weight: bold; display: block; margin-bottom: 6px; }
-    input[type="text"], textarea {
-      width: 100%;
-      box-sizing: border-box;
-      padding: 8px 10px;
-      border: 1px solid #cbd5e1;
-      border-radius: 6px;
-      font-family: inherit;
+    .eyebrow {
+      display: inline-block;
+      font-size: 0.75rem;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      background: rgba(59, 130, 246, 0.22);
+      color: #93c5fd;
+      padding: 4px 10px;
+      border-radius: 999px;
       margin-bottom: 10px;
     }
-    button {
-      background: #1d4ed8;
+    .hero h1 {
+      margin: 0 0 6px;
+      font-size: 1.75rem;
+      font-weight: 700;
+      letter-spacing: -0.01em;
+    }
+    .hero p {
+      margin: 0;
+      color: #cbd5e1;
+      font-size: 0.96rem;
+      max-width: 820px;
+    }
+
+    .container {
+      max-width: 1140px;
+      margin: -16px auto 40px;
+      padding: 0 20px;
+    }
+
+    /* Governance Notice */
+    .governance-banner {
+      background: #fffbeb;
+      border: 1px solid #fcd34d;
+      border-left: 5px solid #f59e0b;
+      color: #78350f;
+      padding: 12px 16px;
+      border-radius: 8px;
+      margin-bottom: 20px;
+      font-size: 0.92rem;
+      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.04);
+    }
+
+    /* Cards */
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 20px 22px;
+      margin-bottom: 20px;
+      box-shadow: 0 1px 3px rgba(15, 23, 42, 0.05);
+    }
+    .card-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 14px;
+      padding-bottom: 10px;
+      border-bottom: 1px solid var(--border);
+    }
+    .card-title {
+      margin: 0;
+      font-size: 1.12rem;
+      font-weight: 700;
+      color: var(--navy);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .step-badge {
+      background: var(--accent-soft);
+      color: var(--accent);
+      font-size: 0.78rem;
+      font-weight: 700;
+      padding: 2px 8px;
+      border-radius: 6px;
+    }
+
+    /* Collapsible Source Settings */
+    details.config-drawer {
+      background: #f8fafc;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 10px 14px;
+      margin-bottom: 16px;
+    }
+    details.config-drawer summary {
+      cursor: pointer;
+      font-weight: 600;
+      font-size: 0.9rem;
+      color: var(--muted);
+      user-select: none;
+    }
+    .config-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 14px;
+      margin-top: 12px;
+    }
+    @media (max-width: 768px) {
+      .config-grid { grid-template-columns: 1fr; }
+    }
+
+    label {
+      font-weight: 600;
+      font-size: 0.85rem;
+      color: var(--muted);
+      display: block;
+      margin-bottom: 5px;
+    }
+    input[type="text"], textarea {
+      width: 100%;
+      padding: 10px 12px;
+      border: 1px solid #cbd5e1;
+      border-radius: 8px;
+      font-family: inherit;
+      font-size: 0.94rem;
+      color: var(--text);
+      background: #ffffff;
+      transition: border-color 0.15s, box-shadow 0.15s;
+    }
+    input[type="text"]:focus, textarea:focus {
+      outline: none;
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px rgba(29, 78, 216, 0.12);
+    }
+
+    /* Preset Scenario Chips */
+    .chips-label {
+      font-size: 0.82rem;
+      font-weight: 600;
+      color: var(--muted);
+      margin-bottom: 8px;
+      display: block;
+    }
+    .chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 14px;
+    }
+    .chip {
+      background: var(--accent-soft);
+      color: var(--accent);
+      border: 1px solid #bfdbfe;
+      padding: 6px 12px;
+      border-radius: 999px;
+      font-size: 0.84rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.15s;
+    }
+    .chip:hover {
+      background: #dbeafe;
+      border-color: #93c5fd;
+    }
+
+    .action-row {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      margin-top: 12px;
+      flex-wrap: wrap;
+    }
+    .btn-primary {
+      background: var(--accent);
       color: #ffffff;
       border: none;
-      padding: 10px 16px;
-      border-radius: 6px;
+      padding: 11px 20px;
+      border-radius: 8px;
       cursor: pointer;
       font-size: 0.95rem;
+      font-weight: 600;
+      box-shadow: 0 1px 2px rgba(0, 0, 0, 0.08);
+      transition: background 0.15s;
     }
-    button:hover { background: #1e40af; }
-    .chips { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 12px; }
-    .chip {
-      background: #e0e7ff;
-      color: #1e3a8a;
-      border: none;
-      padding: 6px 10px;
-      border-radius: 999px;
-      font-size: 0.85rem;
-      cursor: pointer;
+    .btn-primary:hover { background: var(--accent-hover); }
+    .btn-primary:disabled {
+      background: #94a3b8;
+      cursor: not-allowed;
+    }
+    .status-msg {
+      font-size: 0.88rem;
+      color: var(--muted);
+      margin: 0;
+    }
+
+    /* Live KPI Cards Grid */
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 12px;
+      margin-bottom: 18px;
+    }
+    @media (max-width: 900px) {
+      .kpi-grid { grid-template-columns: repeat(2, 1fr); }
+    }
+    @media (max-width: 520px) {
+      .kpi-grid { grid-template-columns: 1fr; }
+    }
+    .kpi-box {
+      background: #f8fafc;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 12px 14px;
+    }
+    .kpi-label {
+      font-size: 0.76rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--muted);
+      margin-bottom: 4px;
+    }
+    .kpi-value {
+      font-size: 1.05rem;
+      font-weight: 700;
+      color: var(--navy);
+    }
+    .kpi-sub {
+      font-size: 0.8rem;
+      color: var(--muted);
+      margin-top: 2px;
+    }
+
+    /* Policy Table */
+    .table-wrap {
+      overflow-x: auto;
+      border: 1px solid var(--border);
+      border-radius: 10px;
     }
     table {
       width: 100%;
       border-collapse: collapse;
-      margin-top: 10px;
       font-size: 0.9rem;
     }
-    th, td {
-      border: 1px solid #e5e7eb;
-      padding: 8px;
+    th {
+      background: #f8fafc;
+      color: var(--navy);
+      font-weight: 700;
+      font-size: 0.82rem;
+      text-transform: uppercase;
+      letter-spacing: 0.03em;
+      padding: 11px 12px;
+      border-bottom: 1px solid var(--border);
       text-align: left;
+    }
+    td {
+      padding: 12px;
+      border-bottom: 1px solid var(--border);
       vertical-align: top;
     }
-    th { background: #f3f4f6; }
-    pre {
-      background: #111827;
-      color: #f9fafb;
-      padding: 12px;
-      border-radius: 6px;
-      overflow-x: auto;
-      white-space: pre-wrap;
-      font-size: 0.88rem;
+    tr:last-child td { border-bottom: none; }
+    tr:hover td { background: #f8fafc; }
+
+    /* Status Badges */
+    .badge {
+      display: inline-block;
+      padding: 3px 9px;
+      border-radius: 999px;
+      font-size: 0.76rem;
+      font-weight: 700;
+      letter-spacing: 0.02em;
     }
-    .meta { font-size: 0.85rem; color: #4b5563; }
+    .badge-surge { background: var(--green-bg); color: var(--green-text); }
+    .badge-selective { background: var(--amber-bg); color: var(--amber-text); }
+    .badge-hold { background: var(--slate-bg); color: var(--slate-text); }
+    .badge-funded { background: #dbeafe; color: #1e40af; }
+    .badge-deferred { background: var(--red-bg); color: var(--red-text); }
+
+    /* Executive Brief AI Box */
+    .ai-brief {
+      background: #f8fafc;
+      border: 1px solid var(--border);
+      border-left: 4px solid var(--accent);
+      border-radius: 8px;
+      padding: 16px 18px;
+      font-size: 0.95rem;
+      color: var(--text);
+      white-space: pre-wrap;
+      line-height: 1.65;
+    }
+    .ai-brief.error-state {
+      background: #fef2f2;
+      border-color: #fecaca;
+      border-left-color: #dc2626;
+      color: #991b1b;
+    }
+    .meta { font-size: 0.82rem; color: var(--muted); }
+    .empty-state {
+      text-align: center;
+      padding: 24px;
+      color: var(--muted);
+      background: #f8fafc;
+      border-radius: 8px;
+      border: 1px dashed #cbd5e1;
+      font-size: 0.92rem;
+    }
   </style>
 </head>
 <body>
-  <h1>Albany Overbooking &amp; Promo Decision Tool</h1>
-  <p class="meta">
-    Role: Revenue &amp; Commercial Director | Note: Operational budgets, caps, and notes in the Google Sheet are fictional/illustrative.
-  </p>
 
-  <div class="disclaimer">
-    <strong>AI can make mistakes; a person makes the final decision.</strong> All final overbooking caps and promotional spend allocations must be reviewed and approved by the Revenue &amp; Commercial Director.
-  </div>
+  <header class="hero">
+    <div class="hero-inner">
+      <span class="eyebrow">Celtic Crest Hotels • Albany Commercial Operations</span>
+      <h1>Albany Overbooking &amp; Promotional Spend Advisor</h1>
+      <p>
+        Decision-support system for the <strong>Revenue &amp; Commercial Director</strong> — combining 176,785 historical Albany accommodation records, live Google Sheet zone constraints, Open-Meteo weather, and live USD exchange rates.
+      </p>
+    </div>
+  </header>
 
-  <div class="panel">
-    <h2>1. Source Configuration</h2>
-    <label for="sheetUrl">Published Google Sheet CSV URL</label>
-    <input id="sheetUrl" type="text" value="https://docs.google.com/spreadsheets/d/e/2PACX-1vQIBLhyH21YN8nUbrN9FJ26pCGe7y-rbIf2gmnExbc_n8izcyQBDUyySUC5HKgIee4MO0wfLh6NDrGb/pub?output=csv" />
+  <main class="container">
 
-    <label for="workerUrl">Cloudflare Worker URL (Server-Side Proxy — No API Key in Page)</label>
-    <input id="workerUrl" type="text" value="https://blue-queen-448e.kabirjiwane26.workers.dev" />
-  </div>
-
-  <div class="panel">
-    <h2>2. Ask Your Decision Question</h2>
-    <div class="chips">
-      <button class="chip" type="button" onclick="setQ('What should we do today across all zones, and how is the $1,800 daily promo budget shared?')">1. All Zones + Budget Share</button>
-      <button class="chip" type="button" onclick="setQ('Why is Zone_5_THIRTEENTH WARD at its recommended level today?')">2. Why Zone_5 Level?</button>
-      <button class="chip" type="button" onclick="setQ('What-if rehearsal run: how does the decision change with the current rehearsal columns?')">3. Rehearsal What-If</button>
-      <button class="chip" type="button" onclick="setQ('Which zone has the highest historical booking rate compared to raw row volume, and how does seasonality behave across months?')">4. Big-Data Insights</button>
-      <button class="chip" type="button" onclick="setQ('Should we acquire a new hotel property in Boston or change employee holiday policy?')">5. Out-of-Scope Check</button>
+    <div class="governance-banner">
+      <strong>Human-in-the-Loop Governance:</strong> AI can make mistakes; a person makes the final decision. Operational budgets, room caps, and zone notes in the linked Google Sheet are illustrative scenarios requiring Director sign-off before execution.
     </div>
 
-    <label for="questionInput">Question</label>
-    <textarea id="questionInput" rows="2">What should we do today across all zones, and how is the $1,800 daily promo budget shared?</textarea>
-    <button id="runBtn" type="button" onclick="runDecision()">Evaluate Decision</button>
-    <p id="statusText" class="meta"></p>
-  </div>
+    <!-- Step 1: Decision Question & Scenario Selector -->
+    <section class="card">
+      <div class="card-header">
+        <h2 class="card-title"><span class="step-badge">STEP 1</span> Ask a Commercial Decision Question</h2>
+        <span class="meta">Daily Promo Cap: <strong>$1,800 USD</strong> • P75 Demand Threshold: <strong>34.26%</strong></span>
+      </div>
 
-  <div class="panel">
-    <h2>3. Live Signals &amp; Policy Working</h2>
-    <div id="liveSignals" class="meta">Not run yet.</div>
-    <div id="computedTableWrap"></div>
-  </div>
+      <span class="chips-label">Quick Decision Scenarios (Click to Load):</span>
+      <div class="chips">
+        <button class="chip" type="button" onclick="setQ('What should we do today across all zones, and how is the $1,800 daily promo budget shared?')">1. All Zones + $1,800 Budget Share</button>
+        <button class="chip" type="button" onclick="setQ('Why is Zone_5_THIRTEENTH WARD at its recommended level today?')">2. Why Zone_5 Level?</button>
+        <button class="chip" type="button" onclick="setQ('What-if rehearsal run: how does the decision change with the current rehearsal columns?')">3. Rehearsal What-If Test</button>
+        <button class="chip" type="button" onclick="setQ('Which zone has the highest historical booking rate compared to raw row volume, and how does seasonality behave across months?')">4. Big-Data Insights (176k Rows)</button>
+        <button class="chip" type="button" onclick="setQ('Should we acquire a new hotel property in Boston or change employee holiday policy?')">5. Out-of-Scope Guardrail</button>
+      </div>
 
-  <div class="panel">
-    <h2>4. Decision Explanation &amp; Audit Trail</h2>
-    <pre id="aiOutput">Run a question above to see the policy evaluation and AI explanation.</pre>
-  </div>
+      <label for="questionInput">Your Question for the Advisor</label>
+      <textarea id="questionInput" rows="2">What should we do today across all zones, and how is the $1,800 daily promo budget shared?</textarea>
+
+      <div class="action-row">
+        <button id="runBtn" class="btn-primary" type="button" onclick="runDecision()">Evaluate Live Decision</button>
+        <p id="statusText" class="status-msg">Ready — click Evaluate Live Decision to fetch live signals and compute zone rules.</p>
+      </div>
+
+      <details class="config-drawer" style="margin-top: 16px; margin-bottom: 0;">
+        <summary>Data Sources &amp; Server Proxy Endpoints (Click to inspect or edit)</summary>
+        <div class="config-grid">
+          <div>
+            <label for="sheetUrl">Published Google Sheet CSV URL</label>
+            <input id="sheetUrl" type="text" value="https://docs.google.com/spreadsheets/d/e/2PACX-1vQIBLhyH21YN8nUbrN9FJ26pCGe7y-rbIf2gmnExbc_n8izcyQBDUyySUC5HKgIee4MO0wfLh6NDrGb/pub?output=csv" />
+          </div>
+          <div>
+            <label for="workerUrl">Cloudflare Worker Proxy URL (API Key Secured Server-Side)</label>
+            <input id="workerUrl" type="text" value="https://blue-queen-448e.kabirjiwane26.workers.dev" />
+          </div>
+        </div>
+      </details>
+    </section>
+
+    <!-- Step 2: Live Signals & Deterministic Policy Matrix -->
+    <section class="card">
+      <div class="card-header">
+        <h2 class="card-title"><span class="step-badge">STEP 2</span> Live Market Signals &amp; Deterministic Policy Matrix</h2>
+        <span id="modeBadge" class="badge badge-hold">Awaiting Run</span>
+      </div>
+
+      <div id="liveSignals">
+        <div class="empty-state">Click <strong>Evaluate Live Decision</strong> above to pull real-time Albany weather, USD FX rates, and your Google Sheet zone rules.</div>
+      </div>
+      <div id="computedTableWrap"></div>
+    </section>
+
+    <!-- Step 3: Executive AI Explanation -->
+    <section class="card">
+      <div class="card-header">
+        <h2 class="card-title"><span class="step-badge">STEP 3</span> Executive Decision Brief &amp; Audit Trail</h2>
+        <span class="meta">Grounded strictly in computed policy outputs</span>
+      </div>
+      <div id="aiOutput" class="ai-brief">Run a question above to generate a plain-English commercial summary and audit explanation.</div>
+    </section>
+
+  </main>
 
   <script>
     const DAILY_BUDGET_CAP_USD = 1800;
@@ -372,39 +673,91 @@
       };
     }
 
+    function getActionBadgeClass(action) {
+      if (action.includes("SURGE")) return "badge-surge";
+      if (action.includes("SELECTIVE")) return "badge-selective";
+      return "badge-hold";
+    }
+
+    function getBudgetBadgeClass(status) {
+      if (status.startsWith("FUNDED")) return "badge-funded";
+      if (status.startsWith("DEFERRED") || status.startsWith("BUDGET DEFERRED")) return "badge-deferred";
+      return "badge-hold";
+    }
+
     function renderTable(result) {
       const s = result.live_values;
+      const modeBadge = document.getElementById("modeBadge");
+      if (result.rehearsal_mode) {
+        modeBadge.className = "badge badge-selective";
+        modeBadge.textContent = "Rehearsal Override Active";
+      } else {
+        modeBadge.className = "badge badge-surge";
+        modeBadge.textContent = "Normal Live Run";
+      }
+
       document.getElementById("liveSignals").innerHTML = `
-        <strong>Timestamp (UTC):</strong> ${result.evaluated_at_utc} |
-        <strong>Mode:</strong> ${result.rehearsal_mode ? "REHEARSAL OVERRIDE ACTIVE" : "Normal Live Run"} |
-        <strong>Albany Weather:</strong> ${s.temperature_c}°C, precip ${s.precipitation_mm} mm, wind ${s.wind_speed_kmh} km/h |
-        <strong>FX (1 USD):</strong> EUR ${s.eur_per_usd ?? "N/A"}, GBP ${s.gbp_per_usd ?? "N/A"}, CAD ${s.cad_per_usd ?? "N/A"} |
-        <strong>Promo Budget:</strong> $${result.budget.total_allocated_usd.toFixed(0)} / $${result.budget.daily_cap_usd} cap (requested $${result.budget.total_requested_usd.toFixed(0)})
+        <div class="kpi-grid">
+          <div class="kpi-box">
+            <div class="kpi-label">Evaluated (UTC)</div>
+            <div class="kpi-value">${result.evaluated_at_utc.replace("T", " ").slice(0, 19)}</div>
+            <div class="kpi-sub">P75 Threshold: ${result.p75_threshold_pct.toFixed(2)}%</div>
+          </div>
+          <div class="kpi-box">
+            <div class="kpi-label">Albany Live Weather</div>
+            <div class="kpi-value">${s.temperature_c}°C • ${s.wind_speed_kmh} km/h</div>
+            <div class="kpi-sub">Precip: ${s.precipitation_mm} mm (${s.adverse_weather_flag ? "Adverse Flag" : "Favorable"})</div>
+          </div>
+          <div class="kpi-box">
+            <div class="kpi-label">USD Exchange Rates</div>
+            <div class="kpi-value">€${s.eur_per_usd ?? "N/A"} • £${s.gbp_per_usd ?? "N/A"}</div>
+            <div class="kpi-sub">CAD ${s.cad_per_usd ?? "N/A"} (${s.fx_boost_flag ? "FX Boost Active" : "Neutral FX"})</div>
+          </div>
+          <div class="kpi-box">
+            <div class="kpi-label">Daily Promo Budget</div>
+            <div class="kpi-value">$${result.budget.total_allocated_usd.toFixed(0)} / $${result.budget.daily_cap_usd} Cap</div>
+            <div class="kpi-sub">Total Requested: $${result.budget.total_requested_usd.toFixed(0)}</div>
+          </div>
+        </div>
       `;
 
       const rowsHtml = result.zones.map(z => `
         <tr>
-          <td><strong>${z.zone_id}</strong><br/><span class="meta">${z.zone_name}</span></td>
-          <td>${z.booking_rate_pct.toFixed(2)}%<br/><span class="meta">Rows: ${z.row_count.toLocaleString()}</span></td>
-          <td><strong>${z.action}</strong><br/><span class="meta">Overbook: ${z.overbook_pct}%</span></td>
-          <td>Req: $${z.requested_budget_usd.toFixed(0)}<br/>Alloc: <strong>$${z.allocated_budget_usd.toFixed(0)}</strong><br/><span class="meta">${z.budget_status}</span></td>
+          <td>
+            <strong>${z.zone_id}</strong><br/>
+            <span class="meta">${z.zone_name} • Tier ${z.priority_tier}</span>
+          </td>
+          <td>
+            <strong>${z.booking_rate_pct.toFixed(2)}%</strong><br/>
+            <span class="meta">${z.row_count.toLocaleString()} hist. rows</span>
+          </td>
+          <td>
+            <span class="badge ${getActionBadgeClass(z.action)}">${z.action}</span><br/>
+            <span class="meta" style="display:inline-block;margin-top:4px;">Overbook Cap: <strong>${z.overbook_pct}%</strong> (${z.base_room_cap} rooms)</span>
+          </td>
+          <td>
+            <strong>$${z.allocated_budget_usd.toFixed(0)}</strong> <span class="meta">/ $${z.requested_budget_usd.toFixed(0)} req</span><br/>
+            <span class="badge ${getBudgetBadgeClass(z.budget_status)}" style="margin-top:4px;">${z.budget_status}</span>
+          </td>
           <td>${z.reason}</td>
         </tr>
       `).join("");
 
       document.getElementById("computedTableWrap").innerHTML = `
-        <table>
-          <thead>
-            <tr>
-              <th>Zone</th>
-              <th>Hist. Booking Rate</th>
-              <th>Recommended Action</th>
-              <th>Promo Spend</th>
-              <th>Policy Working &amp; Sources</th>
-            </tr>
-          </thead>
-          <tbody>${rowsHtml}</tbody>
-        </table>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Albany Ward / Zone</th>
+                <th>Historical Demand</th>
+                <th>Policy Recommendation</th>
+                <th>Promo Allocation</th>
+                <th>Rule Rationale &amp; Applied Notes</th>
+              </tr>
+            </thead>
+            <tbody>${rowsHtml}</tbody>
+          </table>
+        </div>
       `;
     }
 
@@ -418,6 +771,7 @@
 
       if (!question) return;
       btn.disabled = true;
+      out.classList.remove("error-state");
       status.textContent = "Fetching summary.json, live Google Sheet CSV, Open-Meteo, and Live FX...";
 
       try {
@@ -449,13 +803,16 @@
 
         if (computed.question_out_of_scope) {
           out.textContent =
-            "OUT OF SCOPE: This question falls outside daily overbooking buffer and promotional budget allocation across the 8 Albany zones.\n" +
-            "Please route capital/property acquisitions or renovations to Finance/CFO, HR/staffing policies to People & HR, or tax/legal compliance to Legal.";
-          status.textContent = "Completed (Out-of-Scope handled deterministically).";
+            "OUT OF SCOPE: This question falls outside daily overbooking buffer and promotional budget allocation across the 8 Albany zones.\n\n" +
+            "Routing Guidance:\n" +
+            "• Capital expenditures, property acquisitions, or renovations → Finance / CFO\n" +
+            "• Employee holiday, wage, or staffing policies → People & HR\n" +
+            "• Tax or regulatory compliance → Legal & Compliance";
+          status.textContent = "Completed (Out-of-Scope guardrail triggered).";
           return;
         }
 
-        status.textContent = "Calling server-side AI proxy for explanation...";
+        status.textContent = "Generating executive brief from Cloudflare Worker AI...";
         const aiRes = await safeFetch("Cloudflare Worker AI", workerUrl, {
           method: "POST",
           headers: { "Content-Type": "application/json" },
@@ -464,10 +821,10 @@
               {
                 role: "system",
                 content:
-                  "You are a decision-support assistant for the Revenue & Commercial Director at Celtic Crest Hotels. " +
-                  "Explain the pre-computed Decision Policy results accurately using ONLY the numbers, timestamps, sources, notes, rehearsal flags, and budget allocations provided. " +
-                  "Never invent numbers. State clearly that AI can make mistakes and a person makes the final decision. " +
-                  "If a question is out of scope, say so directly."
+                  "You are an executive decision-support assistant for the Revenue & Commercial Director at Celtic Crest Hotels. " +
+                  "Explain the pre-computed Decision Policy results clearly using clean bullet points and short sections so a busy director can scan it quickly. " +
+                  "Use ONLY the numbers, timestamps, sources, notes, rehearsal flags, and budget allocations provided. " +
+                  "Never invent numbers. End with a brief reminder that AI can make mistakes and a person makes the final decision."
               },
               {
                 role: "user",
@@ -480,10 +837,11 @@
         const aiData = await aiRes.json();
         const reply = aiData?.choices?.[0]?.message?.content || JSON.stringify(aiData, null, 2);
         out.textContent = reply;
-        status.textContent = "Completed at " + new Date().toLocaleTimeString();
+        status.textContent = "Updated at " + new Date().toLocaleTimeString();
       } catch (err) {
+        out.classList.add("error-state");
         out.textContent = "Error running decision tool: " + err.message;
-        status.textContent = "Error — see Section 4 for exact source.";
+        status.textContent = "Error — see Step 3 for details.";
       } finally {
         btn.disabled = false;
       }
