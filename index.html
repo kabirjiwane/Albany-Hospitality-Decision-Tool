@@ -203,9 +203,9 @@
       const precipMm = Number(curWeather.precipitation ?? 0);
       const windKmh = Number(curWeather.wind_speed_10m ?? 10);
 
-      const eurRate = fxData.rates?.EUR ?? null;
-      const gbpRate = fxData.rates?.GBP ?? null;
-      const cadRate = fxData.rates?.CAD ?? null;
+      const eurRate = fxData.rates?.EUR ? Number(Number(fxData.rates.EUR).toFixed(4)) : null;
+      const gbpRate = fxData.rates?.GBP ? Number(Number(fxData.rates.GBP).toFixed(4)) : null;
+      const cadRate = fxData.rates?.CAD ? Number(Number(fxData.rates.CAD).toFixed(4)) : null;
 
       let adverseWeather = precipMm >= 2.0 || windKmh >= 35 || tempC < 0;
       let fxBoost = (eurRate !== null && eurRate > 0.92) || (cadRate !== null && cadRate > 1.35);
@@ -343,7 +343,7 @@
           big_data_summary: "summary.json (Inside Airbnb Albany calendar+listings, 176,785 rows after min_nights<=30)",
           google_sheet_csv: document.getElementById("sheetUrl").value,
           live_weather: "Open-Meteo (lat=42.6526, lon=-73.7562, Albany NY)",
-          live_fx: "Frankfurter / ECB (base=USD)"
+          live_fx: "Open Exchange Rates / USD live feed (via Cloudflare Worker)"
         },
         live_values: {
           temperature_c: tempC,
@@ -418,18 +418,17 @@
 
       if (!question) return;
       btn.disabled = true;
-      status.textContent = "Fetching summary.json, live Google Sheet CSV, Open-Meteo, and Frankfurter FX...";
+      status.textContent = "Fetching summary.json, live Google Sheet CSV, Open-Meteo, and Live FX...";
 
       try {
         const proxiedSheetUrl = `${workerUrl}?sheetUrl=${encodeURIComponent(sheetUrl)}`;
+        const proxiedFxUrl = `${workerUrl}?type=fx`;
 
         const [summaryRes, sheetRes, weatherRes, fxRes] = await Promise.all([
           safeFetch("summary.json", "./summary.json", { cache: "no-store" }),
           safeFetch("Google Sheet CSV (via Worker)", proxiedSheetUrl, { cache: "no-store" }),
           safeFetch("Open-Meteo Weather", "https://api.open-meteo.com/v1/forecast?latitude=42.6526&longitude=-73.7562&current=temperature_2m,precipitation,wind_speed_10m", { cache: "no-store" }),
-          safeFetch("Frankfurter FX", "https://api.frankfurter.dev/v1/latest?base=USD&symbols=EUR,GBP,CAD", { cache: "no-store" }).catch(() =>
-            safeFetch("Backup FX", "https://open.er-api.com/v6/latest/USD", { cache: "no-store" })
-          )
+          safeFetch("Live FX (via Worker)", proxiedFxUrl, { cache: "no-store" })
         ]);
 
         const summaryData = await summaryRes.json();
