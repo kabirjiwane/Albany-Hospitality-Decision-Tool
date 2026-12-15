@@ -1,0 +1,119 @@
+{
+  "source_note": "Calendar & listings tables joined in Kaggle; check exact source metadata for appendix",
+  "prep_step": "minimum_nights <= 30",
+  "rows_before_prep": 182500,
+  "rows_after_prep": 176785,
+  "min_nights_sum_before": 1580221.0,
+  "min_nights_sum_after": 937953.0,
+  "booking_rate_p75_threshold_pct": 34.26,
+  "zones": [
+    {
+      "zone_id": "Zone_1_SIXTH WARD",
+      "row_count": 41288,
+      "unique_listings": 115,
+      "booking_rate_pct": 29.42,
+      "avail_rate_pct": 70.58,
+      "avg_min_nights": 3.83,
+      "weekend_booking_pct": 29.62,
+      "weekday_booking_pct": 29.35,
+      "high_demand_flag": 0,
+      "weekend_lift_pp": 0.27
+    },
+    {
+      "zone_id": "Zone_2_TENTH WARD",
+      "row_count": 19345,
+      "unique_listings": 53,
+      "booking_rate_pct": 27.41,
+      "avail_rate_pct": 72.59,
+      "avg_min_nights": 11.95,
+      "weekend_booking_pct": 27.39,
+      "weekday_booking_pct": 27.41,
+      "high_demand_flag": 0,
+      "weekend_lift_pp": -0.02
+    },
+    {
+      "zone_id": "Zone_3_SECOND WARD",
+      "row_count": 16425,
+      "unique_listings": 45,
+      "booking_rate_pct": 34.26,
+      "avail_rate_pct": 65.74,
+      "avg_min_nights": 4.23,
+      "weekend_booking_pct": 34.59,
+      "weekday_booking_pct": 34.13,
+      "high_demand_flag": 1,
+      "weekend_lift_pp": 0.47
+    },
+    {
+      "zone_id": "Zone_4_NINTH WARD",
+      "row_count": 15351,
+      "unique_listings": 43,
+      "booking_rate_pct": 29.36,
+      "avail_rate_pct": 70.64,
+      "avg_min_nights": 4.06,
+      "weekend_booking_pct": 29.33,
+      "weekday_booking_pct": 29.37,
+      "high_demand_flag": 0,
+      "weekend_lift_pp": -0.04
+    },
+    {
+      "zone_id": "Zone_5_THIRTEENTH WARD",
+      "row_count": 15330,
+      "unique_listings": 42,
+      "booking_rate_pct": 45.28,
+      "avail_rate_pct": 54.72,
+      "avg_min_nights": 6.66,
+      "weekend_booking_pct": 45.6,
+      "weekday_booking_pct": 45.16,
+      "high_demand_flag": 1,
+      "weekend_lift_pp": 0.45
+    },
+    {
+      "zone_id": "Zone_6_ELEVENTH WARD",
+      "row_count": 13870,
+      "unique_listings": 38,
+      "booking_rate_pct": 8.33,
+      "avail_rate_pct": 91.67,
+      "avg_min_nights": 3.34,
+      "weekend_booking_pct": 8.15,
+      "weekday_booking_pct": 8.4,
+      "high_demand_flag": 0,
+      "weekend_lift_pp": -0.25
+    },
+    {
+      "zone_id": "Zone_7_FOURTEENTH WARD",
+      "row_count": 11680,
+      "unique_listings": 32,
+      "booking_rate_pct": 34.78,
+      "avail_rate_pct": 65.22,
+      "avg_min_nights": 6.0,
+      "weekend_booking_pct": 35.22,
+      "weekday_booking_pct": 34.6,
+      "high_demand_flag": 1,
+      "weekend_lift_pp": 0.61
+    },
+    {
+      "zone_id": "Zone_8_THIRD WARD",
+      "row_count": 11238,
+      "unique_listings": 31,
+      "booking_rate_pct": 32.56,
+      "avail_rate_pct": 67.44,
+      "avg_min_nights": 8.72,
+      "weekend_booking_pct": 32.67,
+      "weekday_booking_pct": 32.52,
+      "high_demand_flag": 0,
+      "weekend_lift_pp": 0.15
+    },
+    {
+      "zone_id": "Zone_Other",
+      "row_count": 32258,
+      "unique_listings": 89,
+      "booking_rate_pct": 32.04,
+      "avail_rate_pct": 67.96,
+      "avg_min_nights": 3.11,
+      "weekend_booking_pct": 32.46,
+      "weekday_booking_pct": 31.87,
+      "high_demand_flag": 0,
+      "weekend_lift_pp": 0.59
+    }
+  ]
+}
