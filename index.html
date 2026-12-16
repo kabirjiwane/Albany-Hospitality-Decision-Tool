@@ -261,6 +261,69 @@
     .btn-run:disabled { background: #374151; color: #9ca3af; cursor: not-allowed; }
     .status { font-size: 0.85rem; color: var(--muted); margin: 0; }
 
+    /* Quick Answer Box inside Tab 1 */
+    .quick-answer {
+      margin-top: 18px;
+      background: var(--surface-2);
+      border: 1px solid var(--line);
+      border-left: 4px solid var(--gold);
+      border-radius: 12px;
+      padding: 16px 18px;
+      display: none;
+    }
+    .quick-answer.visible { display: block; }
+    .quick-answer-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 8px;
+      padding-bottom: 8px;
+      border-bottom: 1px solid var(--line);
+    }
+    .quick-answer-title {
+      font-size: 0.86rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--gold);
+    }
+    .quick-answer-body {
+      font-size: 0.93rem;
+      color: var(--ink);
+      line-height: 1.6;
+    }
+    .quick-answer-body ul {
+      margin: 6px 0 10px;
+      padding-left: 20px;
+    }
+    .quick-answer-body li { margin-bottom: 5px; }
+    .quick-answer-body p { margin: 6px 0; }
+    .quick-links {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 12px;
+      padding-top: 10px;
+      border-top: 1px solid var(--line);
+    }
+    .btn-ghost {
+      background: var(--surface);
+      color: var(--ink);
+      border: 1px solid var(--line);
+      padding: 8px 13px;
+      border-radius: 8px;
+      font-size: 0.82rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+    .btn-ghost:hover {
+      border-color: var(--gold);
+      color: var(--gold);
+    }
+
     /* KPI Strip */
     .kpis {
       display: grid;
@@ -482,7 +545,7 @@
       </button>
     </nav>
 
-    <!-- Tab 1: Question -->
+    <!-- Tab 1: Question + Quick Summary -->
     <div id="tabPanel-1" class="tab-panel active">
       <section class="panel">
         <div class="panel-head">
@@ -502,7 +565,19 @@
 
         <div class="controls">
           <button id="runBtn" class="btn-run" type="button" onclick="runDecision()">Evaluate Decision</button>
-          <p id="statusText" class="status">Tap a chip or Evaluate Decision. Results prepare in the background—click Tab 2 or Tab 3 whenever you want to view them.</p>
+          <p id="statusText" class="status">Tap a chip or Evaluate Decision for a quick summary here and full details in Tabs 2 &amp; 3.</p>
+        </div>
+
+        <div id="quickAnswerBox" class="quick-answer">
+          <div class="quick-answer-head">
+            <span class="quick-answer-title">Quick Answer Summary</span>
+            <span id="quickTimestamp" class="subtle"></span>
+          </div>
+          <div id="quickAnswerBody" class="quick-answer-body"></div>
+          <div class="quick-links">
+            <button class="btn-ghost" type="button" onclick="openTab(2)">Open Tab 2: Live Signals &amp; 8-Zone Table →</button>
+            <button class="btn-ghost" type="button" onclick="openTab(3)">Open Tab 3: Detailed Commercial Brief →</button>
+          </div>
         </div>
       </section>
     </div>
@@ -528,7 +603,7 @@
           <h2 class="panel-title">3. Commercial Director Brief</h2>
           <span class="panel-sub">Grounded in computed policy outputs</span>
         </div>
-        <div id="aiOutput" class="brief"><p>No brief generated yet. Run a decision on Tab 1 and click here when ready to read the summary.</p></div>
+        <div id="aiOutput" class="brief"><p>No brief generated yet. Run a decision on Tab 1 and click here when ready to read the full summary.</p></div>
       </section>
     </div>
 
@@ -536,8 +611,8 @@
       <summary>Mobile Guide: How to Use This Tool on a Phone &amp; What Data Is Used</summary>
       <ol>
         <li><strong>Open &amp; Save:</strong> Open this URL in your mobile browser and tap <em>Add to Home Screen</em> for quick daily access.</li>
-        <li><strong>Choose or Type a Question:</strong> On Tab 1, tap one of the 5 quick chips or type a question in plain words, then tap <strong>Evaluate Decision</strong>.</li>
-        <li><strong>Open Tabs On Demand:</strong> After evaluation finishes, tap <strong>2. Live Signals &amp; Zone Allocation</strong> or <strong>3. Commercial Director Brief</strong> whenever you want to read the results.</li>
+        <li><strong>Ask &amp; Read Quick Answer:</strong> On Tab 1, tap one of the 5 quick chips or type a question, then tap <strong>Evaluate Decision</strong> to see a concise answer right away.</li>
+        <li><strong>Inspect Details On Demand:</strong> Tap <strong>2. Live Signals &amp; Zone Allocation</strong> for the full 8-ward breakdown or <strong>3. Commercial Director Brief</strong> for the complete executive report.</li>
         <li><strong>What Data Is Loaded Automatically:</strong> Historical booking rates from 176,785 Albany records (<code>summary.json</code>), live room caps and promo requests from the linked Google Sheet, current Albany weather, and live USD exchange rates.</li>
         <li><strong>Review &amp; Decide:</strong> Compare each zone's recommended buffer and dollar share, read the brief, and make the final operational call yourself.</li>
       </ol>
@@ -655,6 +730,41 @@
       flushList();
       flushTable();
       return html || `<p>${escapeHtml(md)}</p>`;
+    }
+
+    function buildQuickAnswerHtml(computed, question) {
+      const s = computed.live_values;
+      const surgeZones = computed.zones.filter(z => z.action.includes("SURGE"));
+      const selectiveZones = computed.zones.filter(z => z.action.includes("SELECTIVE"));
+      const holdZones = computed.zones.filter(z => z.action.includes("HOLD"));
+      const fundedZones = computed.zones.filter(z => z.allocated_budget_usd > 0);
+      const qLower = question.toLowerCase();
+
+      const z5 = computed.zones.find(z => z.zone_id.includes("Zone_5"));
+      let focusLine = "";
+
+      if (qLower.includes("zone_5") || qLower.includes("thirteenth")) {
+        if (z5) {
+          focusLine = `<li><strong>Zone_5 Focus:</strong> Assigned <strong>${escapeHtml(z5.action)}</strong> (${z5.overbook_pct}% over-book) with <strong>$${z5.allocated_budget_usd.toFixed(0)}</strong> allocated because its <strong>${z5.booking_rate_pct.toFixed(2)}%</strong> historical booking rate exceeds the ${computed.p75_threshold_pct.toFixed(2)}% P75 threshold.</li>`;
+        }
+      } else if (qLower.includes("rehearsal") || computed.rehearsal_mode) {
+        focusLine = `<li><strong>Rehearsal Status:</strong> ${computed.rehearsal_mode ? "Rehearsal override columns are ACTIVE and reflected in the updated allocations." : "Rehearsal mode is currently OFF (no override values populated in the Google Sheet), so baseline allocations apply."}</li>`;
+      } else if (qLower.includes("seasonality") || qLower.includes("volume") || qLower.includes("big-data")) {
+        focusLine = `<li><strong>Historical Insight:</strong> <strong>Zone_5_THIRTEENTH WARD</strong> leads booking rate at <strong>45.28%</strong> (15,330 rows), outperforming high-volume <strong>Zone_1_SIXTH WARD</strong> (29.42% across 41,288 rows). Peak demand hits in September (43.81%) vs. February (22.74%).</li>`;
+      }
+
+      const fundedSummary = fundedZones
+        .map(z => `${z.zone_id.replace(/_.*$/, "")} ($${z.allocated_budget_usd.toFixed(0)})`)
+        .join(", ");
+
+      return `
+        <ul>
+          ${focusLine}
+          <li><strong>Posture Across 8 Wards:</strong> <strong>${surgeZones.length}</strong> Surge Overbook &amp; Boost, <strong>${selectiveZones.length}</strong> Selective Buffer, and <strong>${holdZones.length}</strong> Rate Hold zones under ${s.temperature_c}°C (${s.adverse_weather_flag ? "adverse" : "clear"}) weather and EUR ${s.eur_per_usd ?? "N/A"} FX.</li>
+          <li><strong>$${computed.budget.daily_cap_usd} Promo Cap Allocation:</strong> <strong>$${computed.budget.total_allocated_usd.toFixed(0)}</strong> deployed across ${fundedSummary || "none"} (out of $${computed.budget.total_requested_usd.toFixed(0)} requested).</li>
+        </ul>
+        <p class="subtle">AI can make mistakes; a person makes the final decision. Open Tab 2 or Tab 3 below for full zone breakdowns.</p>
+      `;
     }
 
     function buildZoneSummaryTableHtml(zones) {
@@ -1056,6 +1166,9 @@
       const btn = document.getElementById("runBtn");
       const status = document.getElementById("statusText");
       const out = document.getElementById("aiOutput");
+      const quickBox = document.getElementById("quickAnswerBox");
+      const quickBody = document.getElementById("quickAnswerBody");
+      const quickTime = document.getElementById("quickTimestamp");
       const question = document.getElementById("questionInput").value.trim();
       const workerUrl = WORKER_PROXY_URL.replace(/\/+$/, "");
 
@@ -1063,7 +1176,7 @@
       btn.disabled = true;
       setReadyDots(false);
       out.classList.remove("err");
-      status.textContent = "Evaluating in background—loading historical summary, Google Sheet rules, weather, and FX...";
+      status.textContent = "Evaluating live data and preparing quick summary...";
 
       try {
         const proxiedSheetUrl = `${workerUrl}?sheetUrl=${encodeURIComponent(SHEET_CSV_URL)}`;
@@ -1093,19 +1206,28 @@
         renderTable(computed);
 
         if (computed.question_out_of_scope) {
-          out.innerHTML =
+          const oosHtml =
             "<p><strong>OUT OF SCOPE:</strong> This question sits outside daily room overbooking and promotional spend decisions for the 8 Albany zones.</p>" +
             "<ul>" +
             "<li>Capital expenditures, acquisitions, or renovations → <strong>Finance / CFO</strong></li>" +
             "<li>Employee holiday, wage, or staffing rules → <strong>People &amp; HR</strong></li>" +
             "<li>Tax or regulatory matters → <strong>Legal &amp; Compliance</strong></li>" +
             "</ul>";
+          quickTime.textContent = new Date().toLocaleTimeString();
+          quickBody.innerHTML = oosHtml;
+          quickBox.classList.add("visible");
+          out.innerHTML = oosHtml;
           setReadyDots(true);
-          status.textContent = "Ready at " + new Date().toLocaleTimeString() + " (Out-of-Scope). Click Tab 2 or Tab 3 to view.";
+          status.textContent = "Completed (Out-of-Scope guardrail). Full details ready in Tabs 2 & 3.";
           return;
         }
 
-        status.textContent = "Preparing Commercial Director brief in background...";
+        // Show immediate deterministic Quick Answer in Tab 1 right away
+        quickTime.textContent = new Date().toLocaleTimeString();
+        quickBody.innerHTML = buildQuickAnswerHtml(computed, question);
+        quickBox.classList.add("visible");
+        status.textContent = "Quick summary ready below—generating full brief for Tab 3...";
+
         const aiRes = await safeFetch("Cloudflare Worker AI", workerUrl, {
           method: "POST",
           headers: { "Content-Type": "application/json" },
@@ -1132,7 +1254,7 @@
         const zoneTableHtml = buildZoneSummaryTableHtml(computed.zones);
         out.innerHTML = `${zoneTableHtml}${markdownToHtml(reply)}`;
         setReadyDots(true);
-        status.textContent = "Ready at " + new Date().toLocaleTimeString() + ". Click Tab 2 or Tab 3 whenever you want to view results.";
+        status.textContent = "Ready at " + new Date().toLocaleTimeString() + ". Quick summary is below; click Tab 2 or Tab 3 for full details.";
       } catch (err) {
         out.classList.add("err");
         out.innerHTML = `<p><strong>Error running decision tool:</strong> ${escapeHtml(err.message)}</p>`;
